@@ -1747,6 +1747,26 @@
           ]
         }
       ]
+    },
+    {
+      "id": "colors",
+      "name": "Colors",
+      "avatar": "assets/runners/colors.jpg",
+      "profile": "https://www.youtube.com/channel/UCP45bMntYP6nKQMjfItASUg",
+      "addedAt": "2026-11-28T13:36:02Z",
+      "games": [
+        {
+          "game": "ds1",
+          "role": "master",
+          "challenges": [
+            {
+              "title": "SL1 NG+6 No Rolling/Blocking/Parrying",
+              "proof": "https://www.youtube.com/playlist?list=PLS3VStffzn2Q",
+              "completedAt": "2026-10-22"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
