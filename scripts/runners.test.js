@@ -205,7 +205,7 @@ test("all four run surfaces use approved titles and preserve pending entries", a
     }
   }
   assert.equal(JSON.stringify(cat.runners), before);
-  assert.deepEqual({ safe, changed, hitless, pending }, { safe: expectedSafe, changed: 42, hitless: storedHitlessChallengeCount(), pending: 0 });
+  assert.deepEqual({ safe, changed, hitless, pending }, { safe: expectedSafe, changed: 43, hitless: storedHitlessChallengeCount(), pending: 0 });
 });
 
 async function sekiroRenderingFixture(sourceOverride) {
@@ -593,6 +593,7 @@ const expectedExtras = new Map([
   ["zeldasouls/ds1/grandmaster", { title: "SL1 NG+6 +0 Weapon No Rolling/Blocking/Parrying/Auxiliary Effects", extras: ["No Sprint"] }],
   ["papa-alivo/ds3/grandmaster", { title: "SL1 NG+7 +0 Weapon No Rolling/Blocking/Parrying/Infusions/Auxiliary Effects/Buffs", extras: ["No Sprint"] }],
   ["face-man/des/grandmaster", { title: "SL1 NG+5 PBWT Human Form +0 No Rolling/Blocking/Parrying", extras: ["No Sprint"] }],
+  ["alvarito9346/sekiro/grandmaster", { title: "NG+7 Attack Power 1", extras: ["Sword Only", "No Skills"] }],
 ]);
 
 test("structured Hitless fields and approved runs show extra restrictions, on all four surfaces", async () => {
@@ -677,6 +678,57 @@ test("PAPA ALIVO's DS3 Grand Master keeps the official title with No Sprint as a
   }
   assert.equal(current.cat.entries().filter(({ runner: r, entry: e }) => r.id === "papa-alivo" && e.game === "ds3").length, 1);
   assert.equal(JSON.stringify(runner), before);
+});
+
+test("Alvarito's Sekiro Grand Master preserves his profile and renders the official achievement on every surface", async () => {
+  const { current } = await sekiroRenderingFixture();
+  const runner = current.cat.runners.find(r => r.id === "alvarito9346");
+  assert.equal(current.cat.runners.length, 57);
+  assert.equal(current.cat.completionCount(), 121);
+  assert.equal(runner.name, "alvarito9346");
+  assert.equal(runner.avatar, "assets/runners/alvarito9346.jpg");
+  assert(fs.existsSync(require.resolve(`../${runner.avatar}`)));
+  assert.equal(runner.profile, "https://www.youtube.com/@alvarito9346");
+  assert.equal(runner.addedAt, "2026-10-11T17:43:18Z");
+
+  const hitless = runner.games.find(e => e.game === "sekiro" && e.role === "hitless-sage");
+  assert.deepEqual(hitless, {
+    game: "sekiro",
+    role: "hitless-sage",
+    challenges: [{
+      title: "All Bosses & Minibosses + Beads",
+      restrictions: "Sword Only, No Skills, No Damage",
+      proof: "https://www.youtube.com/watch?v=2hwVVQsHR6k",
+      completedAt: "2026-10-09",
+    }],
+  });
+
+  const entry = runner.games.find(e => e.game === "sekiro" && e.role === "grandmaster");
+  const challenge = entry.challenges[0];
+  assert.equal(entry.addedAt, "2026-12-12T17:54:09Z");
+  assert.equal(challenge.title, "NG+7 Attack Power 1");
+  assert(current.cat.isOfficialChallengeTitle(entry, challenge));
+  assert.equal(challenge.restrictions,
+    "All Bosses & Minibosses, Attack Power 1, No Kuro's Charm, Demon Bell, Hitless, Sword Only, No Skills");
+  assert.equal(challenge.proof, "https://youtube.com/playlist?list=PLeC8VCl2Vu9I");
+  assert.equal(challenge.completedAt, "2026-11-28");
+  assert(!/night scaling/i.test(challenge.restrictions));
+
+  const surfaces = [
+    ["homepage", { background: true }],
+    ["Sekiro Hall of Fame", { challengeMode: "full", sortCompleted: true }],
+    ["runner profile", { challengeMode: "full", sortCompleted: true, head: false, showGame: false }],
+  ];
+  for (const [surface, options] of surfaces) {
+    const html = current.api.runnerCard(current.cat, runner, [entry], options);
+    assert(html.includes('href="https://youtube.com/playlist?list=PLeC8VCl2Vu9I"'), surface);
+    assert(html.includes(">NG+7 Attack Power 1</a>"), surface);
+    assert(html.includes('role="listitem">Sword Only</span>'), surface);
+    assert(html.includes('role="listitem">No Skills</span>'), surface);
+    assert(!html.includes("night scaling"), surface);
+  }
+  const latestHomepageRuns = current.cat.entries().sort(current.cat.compareVerifiedEntry).slice(0, 10);
+  assert(latestHomepageRuns.some(({ runner: r, entry: e }) => r.id === runner.id && e === entry));
 });
 
 test("renamed runner keeps their data, old links resolve and imports reach the same record", () => {

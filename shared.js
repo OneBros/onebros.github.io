@@ -501,6 +501,9 @@
       "https://www.youtube.com/playlist?list=PLuIIS8WVq4OVsYhB2J3BOIjbYUmnO8iAK", ["No Sprint"]],
     ["face-man", "des", "grandmaster", "SL1 NG+5 PBWT Human Form +0 No Rolling/Blocking/Parrying", null,
       "https://youtube.com/playlist?list=PLa9uHo5DRDkQ", ["No Sprint"]],
+    ["alvarito9346", "sekiro", "grandmaster", "NG+7 Attack Power 1",
+      "All Bosses & Minibosses, Attack Power 1, No Kuro's Charm, Demon Bell, Hitless, Sword Only, No Skills",
+      "https://youtube.com/playlist?list=PLeC8VCl2Vu9I", ["Sword Only", "No Skills"]],
   ].map(([id, game, role, title, restrictions, proof, extras]) =>
     [hitlessChallengeKey({ id }, { game, role }, { title, restrictions, proof }), extras]
   ));

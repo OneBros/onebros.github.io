@@ -1548,6 +1548,19 @@
               "completedAt": "2026-10-09"
             }
           ]
+        },
+        {
+          "game": "sekiro",
+          "role": "grandmaster",
+          "addedAt": "2026-12-12T17:54:09Z",
+          "challenges": [
+            {
+              "title": "NG+7 Attack Power 1",
+              "restrictions": "All Bosses & Minibosses, Attack Power 1, No Kuro's Charm, Demon Bell, Hitless, Sword Only, No Skills",
+              "proof": "https://youtube.com/playlist?list=PLeC8VCl2Vu9I",
+              "completedAt": "2026-11-28"
+            }
+          ]
         }
       ]
     },
