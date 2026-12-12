@@ -501,6 +501,9 @@
       "https://www.youtube.com/playlist?list=PLuIIS8WVq4OVsYhB2J3BOIjbYUmnO8iAK", ["No Sprint"]],
     ["face-man", "des", "grandmaster", "SL1 NG+5 PBWT Human Form +0 No Rolling/Blocking/Parrying", null,
       "https://youtube.com/playlist?list=PLa9uHo5DRDkQ", ["No Sprint"]],
+    ["alvarito9346", "sekiro", "grandmaster", "NG+7 Attack Power 1",
+      "All Bosses & Minibosses, Attack Power 1, No Kuro's Charm, Demon Bell, Hitless, Sword Only, No Skills",
+      "https://youtube.com/playlist?list=PLeC8VCl2Vu9I", ["Sword Only", "No Skills"]],
   ].map(([id, game, role, title, restrictions, proof, extras]) =>
     [hitlessChallengeKey({ id }, { game, role }, { title, restrictions, proof }), extras]
   ));
@@ -899,7 +902,35 @@
     );
   }
 
+  function sectionNavLinks(sections) {
+    const nav = $("#section-nav");
+    $("#section-nav-list").innerHTML = sections
+      .map((s) => `<li><a href="#${escapeHtml(s.id)}" data-section="${escapeHtml(s.id)}">${escapeHtml(s.nav)}</a></li>`)
+      .join("");
+    nav.hidden = false;
+
+    // Highlight the section currently in view.
+    const list = $("#section-nav-list");
+    const links = new Map([...nav.querySelectorAll("[data-section]")].map((a) => [a.dataset.section, a]));
+    const setActive = (id) => {
+      links.forEach((a, key) => {
+        if (key === id) {
+          a.setAttribute("aria-current", "true");
+          // Keep the active link visible on narrow screens (horizontal scroll only).
+          const li = a.parentElement;
+          if (li.offsetLeft < list.scrollLeft || li.offsetLeft + li.offsetWidth > list.scrollLeft + list.clientWidth) {
+            list.scrollLeft = li.offsetLeft - 16;
+          }
+        } else {
+          a.removeAttribute("aria-current");
+        }
+      });
+    };
+    return setActive;
+  }
+
   window.OneBros = {
+    sectionNavLinks,
     PATHS,
     $,
     escapeHtml,
