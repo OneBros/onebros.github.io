@@ -2,7 +2,7 @@
   "name": "onebros.github.io",
   "private": true,
   "scripts": {
-    "test": "node --test scripts/runners.test.js",
+    "test": "node --test scripts/runners.test.js scripts/recap-matching.test.js scripts/recap-avatars.test.js && python scripts/test_import_recap.py",
     "validate": "node scripts/validate-runners.js",
     "start": "npx --yes http-server -p 4173 -c-1 .",
     "sync-runners": "node scripts/sync-runners.js",

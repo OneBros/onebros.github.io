@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onebros - Community Recaps</title>
+  <meta name="description" content="Monthly and yearly Onebros community recaps by Waves.">
+  <meta name="theme-color" content="#0c0b0a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="recaps.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Onebros home">
+        <span class="brand-mark" aria-hidden="true">◆</span>
+        <span class="brand-name">Onebros</span>
+      </a>
+
+      <div class="header-game-logo">
+        <span class="recap-header-title">Community Recaps</span>
+      </div>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li class="nav-games"><a href="index.html#games">Games</a></li>
+          <li><a href="index.html#rules">Rules</a></li>
+          <li><a href="index.html#runners">Verified Runs</a></li>
+          <li><a href="runners.html">Runners</a></li>
+          <li><a href="recaps.html" aria-current="page">Recaps</a></li>
+          <li><a href="staff.html">Staff</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="game-hero" id="overview" aria-labelledby="recaps-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container game-hero-inner">
+        <p class="breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> Recaps</p>
+        <p class="eyebrow"><a id="recap-author">By Waves</a></p>
+        <h1 id="recaps-title" class="game-hero-title">Community Recaps</h1>
+      </div>
+    </section>
+    <div class="subnav recap-toolbar" hidden>
+      <div class="container">
+        <div class="recap-filters">
+          <label class="field"><span class="field-label">Year</span><select id="recap-year"></select></label>
+          <label class="field"><span class="field-label">Period</span><select id="period"></select></label>
+        </div>
+        <nav id="section-nav" aria-label="On this page" hidden>
+          <ul class="subnav-list" id="section-nav-list"></ul>
+        </nav>
+      </div>
+    </div>
+    <div id="recap" aria-live="polite">
+      <p class="loading">Loading recap...</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">◆</span>
+          <span class="brand-name">Onebros</span>
+        </a>
+        <p class="muted">A community for Souls challenge runners.</p>
+      </div>
+      <nav aria-label="Footer">
+        <ul class="footer-links">
+          <li><a href="index.html#games">Games</a></li>
+          <li><a href="index.html#rules">Rules</a></li>
+          <li><a href="index.html#runners">Verified Runs</a></li>
+          <li><a href="runners.html">Runners</a></li>
+          <li><a href="recaps.html" aria-current="page">Recaps</a></li>
+          <li><a href="staff.html">Staff</a></li>
+        </ul>
+      </nav>
+      <p class="footer-note muted">
+        Onebros is a fan community and is not affiliated with FromSoftware or any
+        publisher. All game names are trademarks of their respective owners.
+        <br>© <span id="year">2026</span> Onebros
+      </p>
+    </div>
+  </footer>
+
+  <a class="back-to-top" href="#top" aria-label="Back to top">
+    <span aria-hidden="true">↑</span>
+  </a>
+
+  <script src="shared.js"></script>
+  <script src="recap-matching.js"></script>
+  <script src="recaps.js"></script>
+</body>
+</html>

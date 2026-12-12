@@ -363,29 +363,7 @@
   }
 
   function renderSectionNav(sections) {
-    const nav = $("#section-nav");
-    $("#section-nav-list").innerHTML = sections
-      .map((s) => `<li><a href="#${escapeHtml(s.id)}" data-section="${escapeHtml(s.id)}">${escapeHtml(s.nav)}</a></li>`)
-      .join("");
-    nav.hidden = false;
-
-    // Highlight the section currently in view.
-    const list = $("#section-nav-list");
-    const links = new Map([...nav.querySelectorAll("[data-section]")].map((a) => [a.dataset.section, a]));
-    const setActive = (id) => {
-      links.forEach((a, key) => {
-        if (key === id) {
-          a.setAttribute("aria-current", "true");
-          // Keep the active link visible on narrow screens (horizontal scroll only).
-          const li = a.parentElement;
-          if (li.offsetLeft < list.scrollLeft || li.offsetLeft + li.offsetWidth > list.scrollLeft + list.clientWidth) {
-            list.scrollLeft = li.offsetLeft - 16;
-          }
-        } else {
-          a.removeAttribute("aria-current");
-        }
-      });
-    };
+    const setActive = window.OneBros.sectionNavLinks(sections);
     const observer = new IntersectionObserver(
       (items) => {
         const visible = items.filter((i) => i.isIntersecting);
