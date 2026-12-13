@@ -11,13 +11,14 @@
     { "id": "developers", "title": "Developers", "roles": ["website-dev"] }
   ],
   "staff": [
+    { "id": "eternal_aranel", "name": "Aranel", "username": "eternal_aranel", "roles": ["moderator"], "avatar": "assets/staff/eternal_aranel.jpg", "profile": "https://www.twitch.tv/eternal_aranel" },
     { "id": "av4ri", "name": "avari", "username": "av4ri", "roles": ["checker"], "avatar": "assets/staff/av4ri.jpg", "profile": "https://www.youtube.com/channel/UCUWPGOPwesiWL2JPHSmeQKA" },
     { "id": "boblord", "name": "boblord", "username": "boblord", "roles": ["moderator"], "avatar": "assets/staff/boblord.jpg", "profile": "https://www.youtube.com/channel/UCgEgDRVkp__TgWYLUFw9Zjw" },
     { "id": "captainpizza22", "name": "CaptainPizza22", "username": "captainpizza22", "roles": ["checker"], "avatar": "assets/staff/captainpizza22.jpg", "profile": "https://www.youtube.com/channel/UCacuEhqXszzwcZAQYZO1fqg" },
     { "id": "fusionxxenon", "name": "Fusion", "username": "fusionxxenon", "roles": ["checker"], "avatar": "assets/staff/fusionxxenon.jpg", "profile": "https://www.youtube.com/channel/UCRAjIJaE-TGWfWITvc1XDZg" },
     { "id": "_geori", "name": "geori_", "username": "_geori", "roles": ["checker"], "avatar": "assets/staff/_geori.jpg", "profile": "https://www.youtube.com/@radman0489" },
     { "id": "jonathan", "name": "Jonathan_", "username": "jonathan_", "roles": ["checker"], "avatar": "assets/staff/jonathan.jpg", "profile": "https://www.youtube.com/@jonathanUnderscore/featured" },
-    { "id": "jonglesnorp", "name": "jonglesnorp", "username": "jonglesnorp", "roles": ["checker"], "avatar": "assets/runners/roberto.png", "profile": "https://www.youtube.com/@jonglesnorp/featured" },
+    { "id": "jonglesnorp", "name": "jonglesnorp", "username": "jonglesnorp", "roles": ["moderator", "checker"], "avatar": "assets/runners/roberto.png", "profile": "https://www.youtube.com/@jonglesnorp/featured" },
     { "id": "lmaus", "name": "L30", "username": "lmaus", "roles": ["moderator", "checker"], "avatar": "assets/staff/lmaus.jpg", "profile": "https://www.youtube.com/channel/UC_mDunMwHsFBknybU_JnoFg" },
     { "id": "notn01", "name": "N01", "username": "notn01", "roles": ["moderator", "checker"], "avatar": "assets/staff/notn01.jpg", "profile": "https://www.youtube.com/channel/UCWIo9WuheZrutZf_C_o7Vmg" },
     { "id": "papaalivemustafa", "name": "PAPA ALIVE {Mustafa}", "username": "papaalivemustafa", "roles": ["checker"], "avatar": "assets/staff/papaalivemustafa.jpg", "profile": "https://www.youtube.com/@MustafaSouls/videos" },
