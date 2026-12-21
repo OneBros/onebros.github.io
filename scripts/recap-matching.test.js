@@ -46,11 +46,13 @@ test("Proof identity preserves case, ignores sharing parameters and rejects conf
 });
 
 test("All October and November entries resolve consistently", () => {
-  for (const [period, count, matched] of [["2026-10", 45, 28], ["2026-11", 44, 21]]) {
+  for (const [period, count, matched] of [["2026-10", 45, 29], ["2026-11", 44, 21]]) {
     const issue = require("../data/recaps/" + period + ".json");
     const rows = issue.sections.flatMap(s => s.entries || []);
     assert.equal(rows.length, count);
     assert.equal(rows.filter(row => match(row, period)).length, matched);
+    if (period === "2026-10")
+      assert.equal(match(rows.find(row => row.Player === "mmmm"), period).id, "mmmmmhmhmhmmhm");
     for (const row of rows.filter(row => ["Yashaou", "Yashou"].includes(row.Player)))
       assert.equal(match(row, period).id, "yashaou");
   }

@@ -434,7 +434,7 @@
     },
     {
       "id": "mmmmmhmhmhmmhm",
-      "name": "mmmmmhmhmhmmhm",
+      "name": "mmmm",
       "avatar": "assets/runners/mmmmmhmhmhmmhm.jpg",
       "profile": "https://www.teamhitless.com/project/miroxdx/",
       "addedAt": "2026-05-19",
@@ -448,6 +448,18 @@
               "restrictions": "+0, No Infusions",
               "proof": "https://www.youtube.com/watch?v=GnzAbG5HQps",
               "completedAt": "2026-02-12"
+            }
+          ]
+        },
+        {
+          "game": "er",
+          "role": "master",
+          "addedAt": "2026-12-21T14:45:13Z",
+          "challenges": [
+            {
+              "title": "RL1 NG+7 +0 Weapons No Auxiliary Effects",
+              "proof": "https://www.youtube.com/playlist?list=PLCtVe-sbV2JtuCax8Z1LZpzTmyNVaRWC-",
+              "completedAt": "2026-11-08"
             }
           ]
         }
