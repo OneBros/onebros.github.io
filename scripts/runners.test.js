@@ -683,8 +683,8 @@ test("PAPA ALIVO's DS3 Grand Master keeps the official title with No Sprint as a
 test("Alvarito's Sekiro Grand Master preserves his profile and renders the official achievement on every surface", async () => {
   const { current } = await sekiroRenderingFixture();
   const runner = current.cat.runners.find(r => r.id === "alvarito9346");
-  assert.equal(current.cat.runners.length, 57);
-  assert.equal(current.cat.completionCount(), 122);
+  assert.equal(current.cat.runners.length, 58);
+  assert.equal(current.cat.completionCount(), 123);
   assert.equal(runner.name, "alvarito9346");
   assert.equal(runner.avatar, "assets/runners/alvarito9346.jpg");
   assert(fs.existsSync(require.resolve(`../${runner.avatar}`)));

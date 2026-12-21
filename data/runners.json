@@ -1792,6 +1792,26 @@
           ]
         }
       ]
+    },
+    {
+      "id": "uhealipeel",
+      "name": "Havok",
+      "avatar": "assets/runners/uhealipeel.jpg",
+      "profile": "https://www.youtube.com/@kjk7890-h1z",
+      "addedAt": "2026-12-21T14:50:01Z",
+      "games": [
+        {
+          "game": "ds3",
+          "role": "legend",
+          "challenges": [
+            {
+              "title": "SL1 +0 Weapons No Infusions/No Auxiliary Effects",
+              "proof": "https://youtube.com/playlist?list=PLXYxG4yEJIGI",
+              "completedAt": "2026-10-09"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
