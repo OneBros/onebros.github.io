@@ -1812,6 +1812,26 @@
           ]
         }
       ]
+    },
+    {
+      "id": "oppai-o",
+      "name": "oppai_o",
+      "avatar": "assets/runners/oppai-o.jpg",
+      "profile": "https://www.youtube.com/@oppaio",
+      "addedAt": "2026-12-21T15:17:51Z",
+      "games": [
+        {
+          "game": "er",
+          "role": "elitemaster",
+          "challenges": [
+            {
+              "title": "RL1 NG+7 +0 No Talismans/Auxiliary Effects/Affinities/Buffs",
+              "proof": "https://youtube.com/playlist?list=PLHmSOyuJISb0",
+              "completedAt": "2026-12-17"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
