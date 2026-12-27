@@ -594,6 +594,8 @@ const expectedExtras = new Map([
   ["zeldasouls/ds1/grandmaster", { title: "SL1 NG+6 +0 Weapon No Rolling/Blocking/Parrying/Auxiliary Effects", extras: ["No Sprint"] }],
   ["papa-alivo/ds3/grandmaster", { title: "SL1 NG+7 +0 Weapon No Rolling/Blocking/Parrying/Infusions/Auxiliary Effects/Buffs", extras: ["No Sprint"] }],
   ["face-man/des/grandmaster", { title: "SL1 NG+5 PBWT Human Form +0 No Rolling/Blocking/Parrying", extras: ["No Sprint"] }],
+  ["johndank/sekiro/grandmaster", { title: "NG+7 Attack Power 1", extras: ["Sword Only", "No Skills"] }],
+  ["eater-of-ants/sekiro/grandmaster", { title: "NG+7 Attack Power 1", extras: ["Sword Only", "No Skills"] }],
   ["alvarito9346/sekiro/grandmaster", { title: "NG+7 Attack Power 1", extras: ["Sword Only", "No Skills"] }],
 ]);
 
@@ -840,4 +842,24 @@ test("challenge addedAt is validated and overrides only its own entry and runner
   assert.deepEqual(dates(), ["2026-10-12", "2026-12-27T09:22:41Z"]);
   entry.challenges[1].addedAt = "2026-02-30T12:00:00Z";
   assert.throws(() => validateRunners({ runners: [runner] }), /invalid challenge addedAt/);
+});
+
+test("Sekiro Grand Master extras match the original Savio and Eater proofs only", async () => {
+  const { current, render } = await sekiroRenderingFixture();
+  for (const [id, addedAt, completedAt, proof] of [
+    ["johndank", "2026-06-07", "2026-10-10", "https://www.youtube.com/playlist?list=PLb-rxDi294MQ"],
+    ["eater-of-ants", "2026-06-25", "2026-06-21", "https://www.youtube.com/playlist?list=PLMZuLugr4w_fSnukEFw5mM87wVYReNFCA"],
+  ]) {
+    const runner = current.cat.runners.find(r => r.id === id);
+    const entry = runner.games.find(e => e.game === "sekiro" && e.role === "grandmaster");
+    assert.equal(runner.addedAt, addedAt);
+    assert.deepEqual(entry, { game: "sekiro", role: "grandmaster", challenges: [{
+      title: "NG+7 Attack Power 1", restrictions: "NG+7 Attack Power 1 No Items/Buffs All Bosses & Minibosses",
+      proof, completedAt,
+    }] });
+    assert(current.cat.isOfficialChallengeTitle(entry, entry.challenges[0]));
+    const other = { ...entry, challenges: [{ ...entry.challenges[0], proof: "https://example.com/other" }] };
+    assert(!render(current, runner, other, "full").includes("challenge-extras"));
+    assert(!render(current, { ...runner, id: "other" }, entry, "full").includes("challenge-extras"));
+  }
 });
