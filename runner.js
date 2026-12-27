@@ -264,6 +264,7 @@
               sortCompleted: true,
               head: false,
               showGame: false,
+              separateChallenges: true,
             });
             return `
               <section class="profile-game">

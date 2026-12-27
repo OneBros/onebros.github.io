@@ -361,6 +361,7 @@ test("Runners enables profile ordering inside cards while preserving directory o
   for (const { runner, entries, opts } of calls) {
     assert.equal(opts.background, true);
     assert.equal(opts.profileOrder, true);
+    assert.equal(opts.separateChallenges, true);
     assert.equal(entries.length, runner.games.length);
     const sorted = cat.profileCardEntries(runner, entries);
     assert.equal(sorted[0]?.game, cat.profileGameGroups(runner)[0]?.game);
@@ -861,5 +862,106 @@ test("Sekiro Grand Master extras match the original Savio and Eater proofs only"
     const other = { ...entry, challenges: [{ ...entry.challenges[0], proof: "https://example.com/other" }] };
     assert(!render(current, runner, other, "full").includes("challenge-extras"));
     assert(!render(current, { ...runner, id: "other" }, entry, "full").includes("challenge-extras"));
+  }
+});
+
+const directoryOptions = { background: true, profileOrder: true };
+const profileOptions = { challengeMode: "full", sortCompleted: true, head: false, showGame: false };
+const panelsOf = html => html.match(/<div class="runner-entry [^>]+>.*?<\/div>/gs) || [];
+
+test("Alvarito has three independent panels inside one card in the directory and Sekiro profile", async () => {
+  const { current: { cat, api } } = await sekiroRenderingFixture();
+  const runner = cat.runners.find(r => r.id === "alvarito9346");
+  const before = JSON.stringify(runner);
+  const groups = cat.profileGameGroups(runner);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].game, "sekiro");
+  assert.equal(groups[0].count, 3);
+  const [old, shura] = runner.games.find(e => e.role === "hitless-sage").challenges;
+  const [grand] = runner.games.find(e => e.role === "grandmaster").challenges;
+  for (const [options, entries, expected] of [
+    [directoryOptions, runner.games, [grand, old, shura]],
+    [profileOptions, groups[0].entries, [grand, shura, old]],
+  ]) {
+    const html = api.runnerCard(cat, runner, entries, { ...options, separateChallenges: true });
+    const grouped = api.runnerCard(cat, runner, entries, options);
+    assert.equal(html.split('<div class="runner-entries">')[0], grouped.split('<div class="runner-entries">')[0]);
+    assert.equal((html.match(/<article /g) || []).length, 1);
+    assert.match(html, /<article class="runner-card[^"]* tier-grandmaster/);
+    for (const cls of ["runner-avatar", "runner-name"]) {
+      assert.equal(html.split('class="' + cls + '"').length - 1, options.head === false ? 0 : 1);
+    }
+    const panels = panelsOf(html);
+    assert.equal(panels.length, 3);
+    panels.forEach((panel, i) => {
+      assert(panel.includes(i ? "tier-hitless-sage" : "tier-grandmaster"));
+      assert.equal(panel.includes('class="runner-entry-game"'), options.showGame !== false);
+      assert.equal((panel.match(/<li>/g) || []).length, 1);
+      assert(panel.includes('href="' + expected[i].proof + '"'));
+      assert(panel.includes(api.escapeHtml(expected[i].title)));
+      assert(panel.includes("Sword Only") && panel.includes("No Skills"));
+      assert.equal(panel.includes("No Damage"), i > 0);
+    });
+  }
+  assert.equal(JSON.stringify(runner), before);
+});
+
+test("all other 58 directory cards and every profile game card retain identical HTML", async () => {
+  const { current: { cat, api } } = await sekiroRenderingFixture();
+  const staff = require("../data/staff.json").staff;
+  const others = cat.runners.filter(r => r.id !== "alvarito9346");
+  assert.equal(others.length, 58);
+  function check(runner, entries, options) {
+    const original = api.runnerCard(cat, runner, entries, options);
+    assert.equal(api.runnerCard(cat, runner, entries, { ...options, separateChallenges: true }), original, runner.id);
+  }
+  for (const runner of others) {
+    const shown = api.withStaffIdentity(runner, api.staffForRunner(staff, runner));
+    check(shown, shown.games, directoryOptions);
+    for (const group of cat.profileGameGroups(runner)) check(runner, group.entries, profileOptions);
+  }
+});
+
+test("three challenges split only on request, preserving role-only links, order and data", async () => {
+  const { current: { cat, api } } = await sekiroRenderingFixture();
+  const entry = profileEntry("er", "master", 3);
+  entry.challenges.forEach((c, i) => {
+    c.title = "Trial " + i;
+    c.completedAt = "2026-01-0" + (i + 1);
+  });
+  const role = { game: "er", role: "champion", proof: "https://example.com/role", challenges: [] };
+  const runner = { id: "fixture", name: "Fixture", games: [entry, role] };
+  const before = JSON.stringify(runner);
+  const render = opts => panelsOf(api.runnerCard(cat, runner, runner.games, opts));
+  const grouped = render({ sortCompleted: true });
+  assert.equal(grouped.length, 2);
+  assert.equal((grouped[0].match(/<li>/g) || []).length, 3);
+  const split = render({ ...profileOptions, separateChallenges: true });
+  assert.equal(split.length, 4);
+  for (let i = 0; i < 3; i++) assert(split[i].includes("Trial " + (2 - i)));
+  assert(split[3].includes('href="https://example.com/role"'));
+  assert(!split[3].includes("<ul"));
+  assert.equal(JSON.stringify(runner), before);
+});
+
+test("home, Hall of Fame and Recaps retain default rendering and original run counts", async () => {
+  const { current: { cat, api } } = await sekiroRenderingFixture();
+  for (const page of ["script.js", "game.js", "recaps.js"]) {
+    assert(!fs.readFileSync(require.resolve("../" + page), "utf8").includes("separateChallenges"), page);
+  }
+  assert.match(fs.readFileSync(require.resolve("../runner.js"), "utf8"), /separateChallenges:\s*true/);
+  const runs = cat.verifiedRuns().sort(cat.compareVerifiedEntry);
+  const runner = runs[0].runner;
+  const sage = runner.games.find(e => e.role === "hitless-sage");
+  const hof = api.runnerCard(cat, runner, [sage], { challengeMode: "full", sortCompleted: true });
+  assert.equal(panelsOf(hof).length, 1);
+  assert.equal((hof.match(/<li>/g) || []).length, 2);
+  assert.equal(cat.runners.length, 59);
+  assert.equal(cat.completionCount(), 126);
+  assert.equal(runs[0].entry.challenges[0].proof, "https://youtu.be/iT4-YDp99ss");
+  for (const pair of runs.slice(0, 10)) {
+    const html = api.runnerCard(cat, pair.runner, [pair.entry], { background: true });
+    assert.equal(panelsOf(html).length, 1);
+    assert((html.match(/<li>/g) || []).length <= 1);
   }
 });

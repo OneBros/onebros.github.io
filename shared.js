@@ -621,10 +621,11 @@
    * opts.head: false omits the picture and name (the runner page already shows them).
    * opts.showGame: false omits the game name on each row (the runner page titles the game once).
    * opts.sortCompleted: profiles and Hall of Fame sort by tier/completion and date their challenges.
+   * opts.separateChallenges: give each visible challenge its own panel after sorting.
    * opts.profileOrder: Runners directory uses profile game priority for tier ties and artwork.
    */
   function runnerCard(catalog, runner, entries = runner.games || [], opts = {}) {
-    const { highlight = () => false, background = false, challengeMode = "short", head = true, showGame = true, sortCompleted = false, profileOrder = false } = opts;
+    const { highlight = () => false, background = false, challengeMode = "short", head = true, showGame = true, sortCompleted = false, profileOrder = false, separateChallenges = false } = opts;
     const pageUrl = catalog.runnerPageUrl(runner.id);
     const name = escapeHtml(runner.name);
     const sorted = profileOrder ? catalog.profileCardEntries(runner, entries)
@@ -674,15 +675,16 @@
         const roleLabel = entryProof
           ? `<a href="${escapeHtml(entryProof)}" target="_blank" rel="noopener noreferrer">${roleName}</a>`
           : roleName;
-        return `
+        const panels = separateChallenges && challenges.length > 1 ? challenges : [challenges.join("")];
+        return panels.map(content => `
           <div class="runner-entry tier-${escapeHtml(entry.role)}${highlight(entry) ? " is-match" : ""}">
             <p class="runner-entry-head">
               <span class="tier-dot" aria-hidden="true"></span>
               ${showGame ? `<span class="runner-entry-game">${gameLabel}</span><span class="sep" aria-hidden="true">—</span>` : ""}
               <span class="runner-entry-tier">${roleLabel}</span>
             </p>
-            ${challenges.length ? `<ul class="challenge-list">${challenges.join("")}</ul>` : ""}
-          </div>`;
+            ${content ? `<ul class="challenge-list">${content}</ul>` : ""}
+          </div>`).join("");
       })
       .join("");
 
