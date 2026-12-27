@@ -127,8 +127,8 @@
     return badges ? `<ul class="staff-badges">${badges}</ul>` : "";
   }
 
-  function runsLead(runner) {
-    const runs = (runner.games || []).length;
+  function runsLead(catalog, runner) {
+    const runs = catalog.completionCount((runner.games || []).map(entry => ({ entry })));
     if (!runs) return "No verified runs yet.";
     const games = new Set(runner.games.map((g) => g.game)).size;
     const runWord = runs === 1 ? "run" : "runs";
@@ -162,7 +162,7 @@
           ${badges}
         </div>
       </header>
-      <p class="hero-lead">${escapeHtml(runsLead(runner))}</p>
+      <p class="hero-lead">${escapeHtml(runsLead(catalog, runner))}</p>
       ${profileActionsHtml(external, channel)}`;
 
     if (!channel) {
@@ -264,6 +264,7 @@
               sortCompleted: true,
               head: false,
               showGame: false,
+              separateChallenges: true,
             });
             return `
               <section class="profile-game">

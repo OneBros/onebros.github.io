@@ -361,6 +361,7 @@ test("Runners enables profile ordering inside cards while preserving directory o
   for (const { runner, entries, opts } of calls) {
     assert.equal(opts.background, true);
     assert.equal(opts.profileOrder, true);
+    assert.equal(opts.separateChallenges, true);
     assert.equal(entries.length, runner.games.length);
     const sorted = cat.profileCardEntries(runner, entries);
     assert.equal(sorted[0]?.game, cat.profileGameGroups(runner)[0]?.game);
@@ -537,11 +538,13 @@ test("all Hitless challenges use stored titles and extras", async () => {
       const html = render(current, runner, entry, mode);
       if (normalized) {
         const lists = [...html.matchAll(/<li>.*?<\/li>/gs)].map(m => m[0]);
-        assert.equal(lists.length, 1);
-        assert(lists[0].includes(`>${current.api.escapeHtml(challenge.title)}</a>`));
-        assert(lists[0].includes(`role="listitem">${current.api.escapeHtml(challenge.restrictions)}</span>`));
-        assert(lists[0].includes(current.api.escapeHtml(challenge.proof)));
-        assert(!/no hit|hitless|No Upgrades/i.test(challenge.restrictions));
+        assert.equal(lists.length, entry.challenges.length);
+        for (const item of entry.challenges) {
+          const line = lists.find(li => li.includes(current.api.escapeHtml(item.proof)));
+          assert(line?.includes(`>${current.api.escapeHtml(item.title)}</a>`));
+          assert(line.includes(`role="listitem">${current.api.escapeHtml(item.restrictions)}</span>`));
+          assert(!/no hit|hitless|No Upgrades/i.test(item.restrictions));
+        }
         assert.equal(render(current, runner, entry, "short"), render(current, runner, entry, "full"));
       } else if (isHitless && challenge) {
         assertHitlessTitle(current.api, html, `${runner.id}/${entry.game}`,
@@ -589,20 +592,24 @@ test("Hitless matching requires the approved runner, game, role, title, restrict
 
 // Runs that show unlinked extra restrictions under their proof-linked title.
 const expectedExtras = new Map([
-  ["recycle/er/hitless-sage", { title: "RL1 All Great Runes +0", extras: ["No Talismans", "No Auxiliary Damage", "No Status Effects"] }],
   ["zeldasouls/ds1/grandmaster", { title: "SL1 NG+6 +0 Weapon No Rolling/Blocking/Parrying/Auxiliary Effects", extras: ["No Sprint"] }],
   ["papa-alivo/ds3/grandmaster", { title: "SL1 NG+7 +0 Weapon No Rolling/Blocking/Parrying/Infusions/Auxiliary Effects/Buffs", extras: ["No Sprint"] }],
   ["face-man/des/grandmaster", { title: "SL1 NG+5 PBWT Human Form +0 No Rolling/Blocking/Parrying", extras: ["No Sprint"] }],
+  ["johndank/sekiro/grandmaster", { title: "NG+7 Attack Power 1", extras: ["Sword Only", "No Skills"] }],
+  ["eater-of-ants/sekiro/grandmaster", { title: "NG+7 Attack Power 1", extras: ["Sword Only", "No Skills"] }],
   ["alvarito9346/sekiro/grandmaster", { title: "NG+7 Attack Power 1", extras: ["Sword Only", "No Skills"] }],
 ]);
 
 test("structured Hitless fields and approved runs show extra restrictions, on all four surfaces", async () => {
   const { current } = await sekiroRenderingFixture();
   const expectedByEntry = new Map(expectedExtras);
-  for (const runner of current.cat.runners) for (const entry of runner.games) {
+  const runs = current.cat.verifiedRuns();
+  const runKey = (runner, entry) => [runner.id, entry.game, entry.role,
+    ...(current.cat.role(entry.role).track === "nohit" ? [entry.challenges[0]?.proof] : [])].join("/");
+  for (const { runner, entry } of runs) {
     const challenge = entry.challenges[0];
     if (current.cat.role(entry.role).track === "nohit" && challenge?.title && challenge?.restrictions) {
-      expectedByEntry.set(`${runner.id}/${entry.game}/${entry.role}`, {
+      expectedByEntry.set(runKey(runner, entry), {
         title: challenge.title, extras: [current.api.escapeHtml(challenge.restrictions)]
       });
     }
@@ -610,13 +617,13 @@ test("structured Hitless fields and approved runs show extra restrictions, on al
   // Directory and Verified Runs share the default options; Profile and Hall of Fame use full mode.
   const surfaces = [{}, { challengeMode: "full", sortCompleted: true, head: false }, { challengeMode: "full", sortCompleted: true, showGame: false }];
   const shown = new Map();
-  for (const runner of current.cat.runners) for (const entry of runner.games) for (const opts of surfaces) {
+  for (const { runner, entry } of runs) for (const opts of surfaces) {
     const html = current.api.runnerCard(current.cat, runner, [entry], opts);
     if (current.cat.role(entry.role).track !== "nohit" && !expectedExtras.has(`${runner.id}/${entry.game}/${entry.role}`)) {
       assert(!html.includes('class="challenge-extras"'), `${runner.id}/${entry.game}/${entry.role}`);
     }
     if (!html.includes('class="challenge-extras"')) continue;
-    const key = `${runner.id}/${entry.game}/${entry.role}`;
+    const key = runKey(runner, entry);
     const expected = expectedByEntry.get(key);
     assert(expected, key);
     const proof = current.api.escapeHtml(entry.challenges[0].proof);
@@ -684,7 +691,7 @@ test("Alvarito's Sekiro Grand Master preserves his profile and renders the offic
   const { current } = await sekiroRenderingFixture();
   const runner = current.cat.runners.find(r => r.id === "alvarito9346");
   assert.equal(current.cat.runners.length, 59);
-  assert.equal(current.cat.completionCount(), 125);
+  assert.equal(current.cat.completionCount(), 126);
   assert.equal(runner.name, "alvarito9346");
   assert.equal(runner.avatar, "assets/runners/alvarito9346.jpg");
   assert(fs.existsSync(require.resolve(`../${runner.avatar}`)));
@@ -700,6 +707,12 @@ test("Alvarito's Sekiro Grand Master preserves his profile and renders the offic
       restrictions: "Sword Only, No Skills, No Damage",
       proof: "https://www.youtube.com/watch?v=2hwVVQsHR6k",
       completedAt: "2026-10-09",
+    }, {
+      title: "Shura Ending Maximum Bosses & Beads",
+      restrictions: "Sword Only, No Skills, No Damage",
+      proof: "https://youtu.be/iT4-YDp99ss",
+      completedAt: "2026-12-26",
+      addedAt: "2026-12-27T09:22:41Z",
     }],
   });
 
@@ -727,8 +740,17 @@ test("Alvarito's Sekiro Grand Master preserves his profile and renders the offic
     assert(html.includes('role="listitem">No Skills</span>'), surface);
     assert(!html.includes("night scaling"), surface);
   }
-  const latestHomepageRuns = current.cat.entries().sort(current.cat.compareVerifiedEntry).slice(0, 10);
-  assert(latestHomepageRuns.some(({ runner: r, entry: e }) => r.id === runner.id && e === entry));
+  const runs = current.cat.verifiedRuns().sort(current.cat.compareVerifiedEntry);
+  assert.equal(runs.length, 126);
+  assert.equal(runs[0].runner, runner);
+  assert.deepEqual(Array.from(runs[0].entry.challenges), [hitless.challenges[1]]);
+  const own = runs.filter(pair => pair.runner === runner);
+  assert.deepEqual(Array.from(own, pair => current.cat.entryVerifiedAt(pair.entry, runner)),
+    ["2026-12-27T09:22:41Z", "2026-12-12T17:54:09Z", "2026-10-11T17:43:18Z"]);
+  const first = current.api.runnerCard(current.cat, runner, [runs[0].entry]);
+  assert(first.includes("iT4-YDp99ss") && !first.includes("2hwVVQsHR6k"));
+  const grouped = current.api.runnerCard(current.cat, runner, [hitless], { sortCompleted: true });
+  assert(grouped.includes("iT4-YDp99ss") && grouped.indexOf("iT4-YDp99ss") < grouped.indexOf("2hwVVQsHR6k"));
 });
 
 test("renamed runner keeps their data, old links resolve and imports reach the same record", () => {
@@ -809,4 +831,137 @@ test("jonglesnorp's confirmed Sekiro Master title renders on Home and profile wi
   }
   assert.equal(current.cat.entryCompletedAt(entry), "2026-03-08");
   assert.equal(JSON.stringify(runner), before);
+});
+
+test("challenge addedAt is validated and overrides only its own entry and runner defaults", async () => {
+  const { current: { cat } } = await sekiroRenderingFixture();
+  const runner = cat.runners.find(r => r.id === "alvarito9346");
+  const entry = runner.games.find(e => e.role === "hitless-sage");
+  entry.addedAt = "2026-10-12";
+  const dates = () => Array.from(cat.verifiedRuns().filter(p => p.runner === runner && p.entry.role === entry.role),
+    p => cat.entryVerifiedAt(p.entry, runner));
+  assert.deepEqual(dates(), ["2026-10-12", "2026-12-27T09:22:41Z"]);
+  entry.challenges[1].addedAt = "2026-02-30T12:00:00Z";
+  assert.throws(() => validateRunners({ runners: [runner] }), /invalid challenge addedAt/);
+});
+
+test("Sekiro Grand Master extras match the original Savio and Eater proofs only", async () => {
+  const { current, render } = await sekiroRenderingFixture();
+  for (const [id, addedAt, completedAt, proof] of [
+    ["johndank", "2026-06-07", "2026-10-10", "https://www.youtube.com/playlist?list=PLb-rxDi294MQ"],
+    ["eater-of-ants", "2026-06-25", "2026-06-21", "https://www.youtube.com/playlist?list=PLMZuLugr4w_fSnukEFw5mM87wVYReNFCA"],
+  ]) {
+    const runner = current.cat.runners.find(r => r.id === id);
+    const entry = runner.games.find(e => e.game === "sekiro" && e.role === "grandmaster");
+    assert.equal(runner.addedAt, addedAt);
+    assert.deepEqual(entry, { game: "sekiro", role: "grandmaster", challenges: [{
+      title: "NG+7 Attack Power 1", restrictions: "NG+7 Attack Power 1 No Items/Buffs All Bosses & Minibosses",
+      proof, completedAt,
+    }] });
+    assert(current.cat.isOfficialChallengeTitle(entry, entry.challenges[0]));
+    const other = { ...entry, challenges: [{ ...entry.challenges[0], proof: "https://example.com/other" }] };
+    assert(!render(current, runner, other, "full").includes("challenge-extras"));
+    assert(!render(current, { ...runner, id: "other" }, entry, "full").includes("challenge-extras"));
+  }
+});
+
+const directoryOptions = { background: true, profileOrder: true };
+const profileOptions = { challengeMode: "full", sortCompleted: true, head: false, showGame: false };
+const panelsOf = html => html.match(/<div class="runner-entry [^>]+>.*?<\/div>/gs) || [];
+
+test("Alvarito has three independent panels inside one card in the directory and Sekiro profile", async () => {
+  const { current: { cat, api } } = await sekiroRenderingFixture();
+  const runner = cat.runners.find(r => r.id === "alvarito9346");
+  const before = JSON.stringify(runner);
+  const groups = cat.profileGameGroups(runner);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].game, "sekiro");
+  assert.equal(groups[0].count, 3);
+  const [old, shura] = runner.games.find(e => e.role === "hitless-sage").challenges;
+  const [grand] = runner.games.find(e => e.role === "grandmaster").challenges;
+  for (const [options, entries, expected] of [
+    [directoryOptions, runner.games, [grand, old, shura]],
+    [profileOptions, groups[0].entries, [grand, shura, old]],
+  ]) {
+    const html = api.runnerCard(cat, runner, entries, { ...options, separateChallenges: true });
+    const grouped = api.runnerCard(cat, runner, entries, options);
+    assert.equal(html.split('<div class="runner-entries">')[0], grouped.split('<div class="runner-entries">')[0]);
+    assert.equal((html.match(/<article /g) || []).length, 1);
+    assert.match(html, /<article class="runner-card[^"]* tier-grandmaster/);
+    for (const cls of ["runner-avatar", "runner-name"]) {
+      assert.equal(html.split('class="' + cls + '"').length - 1, options.head === false ? 0 : 1);
+    }
+    const panels = panelsOf(html);
+    assert.equal(panels.length, 3);
+    panels.forEach((panel, i) => {
+      assert(panel.includes(i ? "tier-hitless-sage" : "tier-grandmaster"));
+      assert.equal(panel.includes('class="runner-entry-game"'), options.showGame !== false);
+      assert.equal((panel.match(/<li>/g) || []).length, 1);
+      assert(panel.includes('href="' + expected[i].proof + '"'));
+      assert(panel.includes(api.escapeHtml(expected[i].title)));
+      assert(panel.includes("Sword Only") && panel.includes("No Skills"));
+      assert.equal(panel.includes("No Damage"), i > 0);
+    });
+  }
+  assert.equal(JSON.stringify(runner), before);
+});
+
+test("all other 58 directory cards and every profile game card retain identical HTML", async () => {
+  const { current: { cat, api } } = await sekiroRenderingFixture();
+  const staff = require("../data/staff.json").staff;
+  const others = cat.runners.filter(r => r.id !== "alvarito9346");
+  assert.equal(others.length, 58);
+  function check(runner, entries, options) {
+    const original = api.runnerCard(cat, runner, entries, options);
+    assert.equal(api.runnerCard(cat, runner, entries, { ...options, separateChallenges: true }), original, runner.id);
+  }
+  for (const runner of others) {
+    const shown = api.withStaffIdentity(runner, api.staffForRunner(staff, runner));
+    check(shown, shown.games, directoryOptions);
+    for (const group of cat.profileGameGroups(runner)) check(runner, group.entries, profileOptions);
+  }
+});
+
+test("three challenges split only on request, preserving role-only links, order and data", async () => {
+  const { current: { cat, api } } = await sekiroRenderingFixture();
+  const entry = profileEntry("er", "master", 3);
+  entry.challenges.forEach((c, i) => {
+    c.title = "Trial " + i;
+    c.completedAt = "2026-01-0" + (i + 1);
+  });
+  const role = { game: "er", role: "champion", proof: "https://example.com/role", challenges: [] };
+  const runner = { id: "fixture", name: "Fixture", games: [entry, role] };
+  const before = JSON.stringify(runner);
+  const render = opts => panelsOf(api.runnerCard(cat, runner, runner.games, opts));
+  const grouped = render({ sortCompleted: true });
+  assert.equal(grouped.length, 2);
+  assert.equal((grouped[0].match(/<li>/g) || []).length, 3);
+  const split = render({ ...profileOptions, separateChallenges: true });
+  assert.equal(split.length, 4);
+  for (let i = 0; i < 3; i++) assert(split[i].includes("Trial " + (2 - i)));
+  assert(split[3].includes('href="https://example.com/role"'));
+  assert(!split[3].includes("<ul"));
+  assert.equal(JSON.stringify(runner), before);
+});
+
+test("home, Hall of Fame and Recaps retain default rendering and original run counts", async () => {
+  const { current: { cat, api } } = await sekiroRenderingFixture();
+  for (const page of ["script.js", "game.js", "recaps.js"]) {
+    assert(!fs.readFileSync(require.resolve("../" + page), "utf8").includes("separateChallenges"), page);
+  }
+  assert.match(fs.readFileSync(require.resolve("../runner.js"), "utf8"), /separateChallenges:\s*true/);
+  const runs = cat.verifiedRuns().sort(cat.compareVerifiedEntry);
+  const runner = runs[0].runner;
+  const sage = runner.games.find(e => e.role === "hitless-sage");
+  const hof = api.runnerCard(cat, runner, [sage], { challengeMode: "full", sortCompleted: true });
+  assert.equal(panelsOf(hof).length, 1);
+  assert.equal((hof.match(/<li>/g) || []).length, 2);
+  assert.equal(cat.runners.length, 59);
+  assert.equal(cat.completionCount(), 126);
+  assert.equal(runs[0].entry.challenges[0].proof, "https://youtu.be/iT4-YDp99ss");
+  for (const pair of runs.slice(0, 10)) {
+    const html = api.runnerCard(cat, pair.runner, [pair.entry], { background: true });
+    assert.equal(panelsOf(html).length, 1);
+    assert((html.match(/<li>/g) || []).length <= 1);
+  }
 });

@@ -219,6 +219,16 @@
         return runners.flatMap((runner) => (runner.games || []).map((entry) => ({ runner, entry })));
       },
 
+      // Homepage cards represent individual runs. Keep grouped entries intact elsewhere.
+      verifiedRuns() {
+        return catalog.entries().flatMap(({ runner, entry }) => {
+          if (!entry.challenges?.length) return [{ runner, entry }];
+          return entry.challenges.map(challenge => ({
+            runner, entry: { ...entry, challenges: [challenge] },
+          }));
+        });
+      },
+
       // Completed challenges in these { runner, entry } pairs (default: all): each listed challenge
       // counts once, and a verified role-only entry (no challenges listed) still counts as one.
       completionCount(pairs = catalog.entries()) {
@@ -256,10 +266,11 @@
           catalog.compareGameRunCounts(groups.get(a.game), groups.get(b.game)));
       },
 
-      /** When this game/role entry was added to the site: the entry's own addedAt, else the runner's.
+      /** A single run can have its own addition date. Grouped entries keep their original date.
        * completedAt is never used here, so verified historical runs still show as recent additions. */
       entryVerifiedAt(entry, runner) {
-        return entry.addedAt || runner.addedAt || "";
+        const challenge = entry.challenges?.length === 1 ? entry.challenges[0] : null;
+        return challenge?.addedAt || entry.addedAt || runner.addedAt || "";
       },
 
       compareVerifiedEntry(a, b) {
@@ -501,6 +512,12 @@
       "https://www.youtube.com/playlist?list=PLuIIS8WVq4OVsYhB2J3BOIjbYUmnO8iAK", ["No Sprint"]],
     ["face-man", "des", "grandmaster", "SL1 NG+5 PBWT Human Form +0 No Rolling/Blocking/Parrying", null,
       "https://youtube.com/playlist?list=PLa9uHo5DRDkQ", ["No Sprint"]],
+    ["johndank", "sekiro", "grandmaster", "NG+7 Attack Power 1",
+      "NG+7 Attack Power 1 No Items/Buffs All Bosses & Minibosses",
+      "https://www.youtube.com/playlist?list=PLb-rxDi294MQ", ["Sword Only", "No Skills"]],
+    ["eater-of-ants", "sekiro", "grandmaster", "NG+7 Attack Power 1",
+      "NG+7 Attack Power 1 No Items/Buffs All Bosses & Minibosses",
+      "https://www.youtube.com/playlist?list=PLMZuLugr4w_fSnukEFw5mM87wVYReNFCA", ["Sword Only", "No Skills"]],
     ["alvarito9346", "sekiro", "grandmaster", "NG+7 Attack Power 1",
       "All Bosses & Minibosses, Attack Power 1, No Kuro's Charm, Demon Bell, Hitless, Sword Only, No Skills",
       "https://youtube.com/playlist?list=PLeC8VCl2Vu9I", ["Sword Only", "No Skills"]],
@@ -604,10 +621,11 @@
    * opts.head: false omits the picture and name (the runner page already shows them).
    * opts.showGame: false omits the game name on each row (the runner page titles the game once).
    * opts.sortCompleted: profiles and Hall of Fame sort by tier/completion and date their challenges.
+   * opts.separateChallenges: give each visible challenge its own panel after sorting.
    * opts.profileOrder: Runners directory uses profile game priority for tier ties and artwork.
    */
   function runnerCard(catalog, runner, entries = runner.games || [], opts = {}) {
-    const { highlight = () => false, background = false, challengeMode = "short", head = true, showGame = true, sortCompleted = false, profileOrder = false } = opts;
+    const { highlight = () => false, background = false, challengeMode = "short", head = true, showGame = true, sortCompleted = false, profileOrder = false, separateChallenges = false } = opts;
     const pageUrl = catalog.runnerPageUrl(runner.id);
     const name = escapeHtml(runner.name);
     const sorted = profileOrder ? catalog.profileCardEntries(runner, entries)
@@ -657,15 +675,16 @@
         const roleLabel = entryProof
           ? `<a href="${escapeHtml(entryProof)}" target="_blank" rel="noopener noreferrer">${roleName}</a>`
           : roleName;
-        return `
+        const panels = separateChallenges && challenges.length > 1 ? challenges : [challenges.join("")];
+        return panels.map(content => `
           <div class="runner-entry tier-${escapeHtml(entry.role)}${highlight(entry) ? " is-match" : ""}">
             <p class="runner-entry-head">
               <span class="tier-dot" aria-hidden="true"></span>
               ${showGame ? `<span class="runner-entry-game">${gameLabel}</span><span class="sep" aria-hidden="true">—</span>` : ""}
               <span class="runner-entry-tier">${roleLabel}</span>
             </p>
-            ${challenges.length ? `<ul class="challenge-list">${challenges.join("")}</ul>` : ""}
-          </div>`;
+            ${content ? `<ul class="challenge-list">${content}</ul>` : ""}
+          </div>`).join("");
       })
       .join("");
 
