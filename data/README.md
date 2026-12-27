@@ -75,7 +75,10 @@ Append an object to the **end** of the `runners` array in `runners.json`:
   added later than the runner (e.g. a new role for an existing runner). The homepage "Verified
   Runs" list (the ten most recent) orders entries by this, falling back to the runner's `addedAt`,
   newest first. Do not change the runner's `addedAt` for a new entry.
-- **Format for both `addedAt` fields:** write new additions as a full UTC timestamp,
+- `challenges[].addedAt` (optional): when adding a challenge to an existing role, set this only on
+  the new challenge. Homepage cards show one run each, using challenge, then entry, then runner
+  `addedAt`. Role-only entries still get one card. Profiles and Hall of Fame keep challenges grouped.
+- **Format for all `addedAt` fields:** write new additions as a full UTC timestamp,
   `YYYY-MM-DDTHH:MM:SSZ` (e.g. `2026-10-06T16:39:26Z`), so additions made on the same day still
   sort in the order they were added. Always use UTC with `Z`, never a local offset like
   `+03:00`: the values are compared as text. Older date-only values (`YYYY-MM-DD`) stay valid;
@@ -90,7 +93,7 @@ Append an object to the **end** of the `runners` array in `runners.json`:
   source `publishDate` metadata without UTC conversion; inspect every relevant playlist video,
   rather than assuming the last playlist item is newest. Record the source when backfilling
   or correcting dates. Keep `addedAt` independent and unchanged.
-- Sorting: Recent Runs use entry/runner `addedAt`; the homepage game filter keeps tier then
+- Sorting: Recent Runs use challenge/entry/runner `addedAt`; the homepage game filter keeps tier then
   entry completion date, with its existing `addedAt` tie-breaker. The Runners directory uses
   each runner's newest challenge `completedAt` across all games. Profiles keep game groups,
   ordered by their highest tier, then the Games menu order from `games.json`;

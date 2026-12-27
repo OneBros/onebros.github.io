@@ -219,6 +219,16 @@
         return runners.flatMap((runner) => (runner.games || []).map((entry) => ({ runner, entry })));
       },
 
+      // Homepage cards represent individual runs. Keep grouped entries intact elsewhere.
+      verifiedRuns() {
+        return catalog.entries().flatMap(({ runner, entry }) => {
+          if (!entry.challenges?.length) return [{ runner, entry }];
+          return entry.challenges.map(challenge => ({
+            runner, entry: { ...entry, challenges: [challenge] },
+          }));
+        });
+      },
+
       // Completed challenges in these { runner, entry } pairs (default: all): each listed challenge
       // counts once, and a verified role-only entry (no challenges listed) still counts as one.
       completionCount(pairs = catalog.entries()) {
@@ -256,10 +266,11 @@
           catalog.compareGameRunCounts(groups.get(a.game), groups.get(b.game)));
       },
 
-      /** When this game/role entry was added to the site: the entry's own addedAt, else the runner's.
+      /** A single run can have its own addition date. Grouped entries keep their original date.
        * completedAt is never used here, so verified historical runs still show as recent additions. */
       entryVerifiedAt(entry, runner) {
-        return entry.addedAt || runner.addedAt || "";
+        const challenge = entry.challenges?.length === 1 ? entry.challenges[0] : null;
+        return challenge?.addedAt || entry.addedAt || runner.addedAt || "";
       },
 
       compareVerifiedEntry(a, b) {

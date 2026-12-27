@@ -48,6 +48,7 @@ function validateRunners(data, catalog = JSON.parse(fs.readFileSync(path.join(__
       if (!catalog.games.some(g => g.id === e.game) || !catalog.roles.some(t => t.id === e.role)) errors.push(`${r.id}: unknown ${key}`);
       if (e.addedAt !== undefined && !validAddedAt(e.addedAt)) errors.push(`${r.id}/${key}: invalid addedAt`);
       for (const c of e.challenges || []) {
+        if (c.addedAt !== undefined && !validAddedAt(c.addedAt)) errors.push(`${r.id}/${key}: invalid challenge addedAt`);
         if (!validDate(c.completedAt)) errors.push(`${r.id}/${key}: invalid/missing completedAt`);
         if (c.proof) {
           try { if (!["http:", "https:"].includes(new URL(c.proof).protocol)) throw new Error(); }

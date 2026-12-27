@@ -537,11 +537,13 @@ test("all Hitless challenges use stored titles and extras", async () => {
       const html = render(current, runner, entry, mode);
       if (normalized) {
         const lists = [...html.matchAll(/<li>.*?<\/li>/gs)].map(m => m[0]);
-        assert.equal(lists.length, 1);
-        assert(lists[0].includes(`>${current.api.escapeHtml(challenge.title)}</a>`));
-        assert(lists[0].includes(`role="listitem">${current.api.escapeHtml(challenge.restrictions)}</span>`));
-        assert(lists[0].includes(current.api.escapeHtml(challenge.proof)));
-        assert(!/no hit|hitless|No Upgrades/i.test(challenge.restrictions));
+        assert.equal(lists.length, entry.challenges.length);
+        for (const item of entry.challenges) {
+          const line = lists.find(li => li.includes(current.api.escapeHtml(item.proof)));
+          assert(line?.includes(`>${current.api.escapeHtml(item.title)}</a>`));
+          assert(line.includes(`role="listitem">${current.api.escapeHtml(item.restrictions)}</span>`));
+          assert(!/no hit|hitless|No Upgrades/i.test(item.restrictions));
+        }
         assert.equal(render(current, runner, entry, "short"), render(current, runner, entry, "full"));
       } else if (isHitless && challenge) {
         assertHitlessTitle(current.api, html, `${runner.id}/${entry.game}`,
@@ -589,7 +591,6 @@ test("Hitless matching requires the approved runner, game, role, title, restrict
 
 // Runs that show unlinked extra restrictions under their proof-linked title.
 const expectedExtras = new Map([
-  ["recycle/er/hitless-sage", { title: "RL1 All Great Runes +0", extras: ["No Talismans", "No Auxiliary Damage", "No Status Effects"] }],
   ["zeldasouls/ds1/grandmaster", { title: "SL1 NG+6 +0 Weapon No Rolling/Blocking/Parrying/Auxiliary Effects", extras: ["No Sprint"] }],
   ["papa-alivo/ds3/grandmaster", { title: "SL1 NG+7 +0 Weapon No Rolling/Blocking/Parrying/Infusions/Auxiliary Effects/Buffs", extras: ["No Sprint"] }],
   ["face-man/des/grandmaster", { title: "SL1 NG+5 PBWT Human Form +0 No Rolling/Blocking/Parrying", extras: ["No Sprint"] }],
@@ -599,10 +600,13 @@ const expectedExtras = new Map([
 test("structured Hitless fields and approved runs show extra restrictions, on all four surfaces", async () => {
   const { current } = await sekiroRenderingFixture();
   const expectedByEntry = new Map(expectedExtras);
-  for (const runner of current.cat.runners) for (const entry of runner.games) {
+  const runs = current.cat.verifiedRuns();
+  const runKey = (runner, entry) => [runner.id, entry.game, entry.role,
+    ...(current.cat.role(entry.role).track === "nohit" ? [entry.challenges[0]?.proof] : [])].join("/");
+  for (const { runner, entry } of runs) {
     const challenge = entry.challenges[0];
     if (current.cat.role(entry.role).track === "nohit" && challenge?.title && challenge?.restrictions) {
-      expectedByEntry.set(`${runner.id}/${entry.game}/${entry.role}`, {
+      expectedByEntry.set(runKey(runner, entry), {
         title: challenge.title, extras: [current.api.escapeHtml(challenge.restrictions)]
       });
     }
@@ -610,13 +614,13 @@ test("structured Hitless fields and approved runs show extra restrictions, on al
   // Directory and Verified Runs share the default options; Profile and Hall of Fame use full mode.
   const surfaces = [{}, { challengeMode: "full", sortCompleted: true, head: false }, { challengeMode: "full", sortCompleted: true, showGame: false }];
   const shown = new Map();
-  for (const runner of current.cat.runners) for (const entry of runner.games) for (const opts of surfaces) {
+  for (const { runner, entry } of runs) for (const opts of surfaces) {
     const html = current.api.runnerCard(current.cat, runner, [entry], opts);
     if (current.cat.role(entry.role).track !== "nohit" && !expectedExtras.has(`${runner.id}/${entry.game}/${entry.role}`)) {
       assert(!html.includes('class="challenge-extras"'), `${runner.id}/${entry.game}/${entry.role}`);
     }
     if (!html.includes('class="challenge-extras"')) continue;
-    const key = `${runner.id}/${entry.game}/${entry.role}`;
+    const key = runKey(runner, entry);
     const expected = expectedByEntry.get(key);
     assert(expected, key);
     const proof = current.api.escapeHtml(entry.challenges[0].proof);
@@ -684,7 +688,7 @@ test("Alvarito's Sekiro Grand Master preserves his profile and renders the offic
   const { current } = await sekiroRenderingFixture();
   const runner = current.cat.runners.find(r => r.id === "alvarito9346");
   assert.equal(current.cat.runners.length, 59);
-  assert.equal(current.cat.completionCount(), 125);
+  assert.equal(current.cat.completionCount(), 126);
   assert.equal(runner.name, "alvarito9346");
   assert.equal(runner.avatar, "assets/runners/alvarito9346.jpg");
   assert(fs.existsSync(require.resolve(`../${runner.avatar}`)));
@@ -700,6 +704,12 @@ test("Alvarito's Sekiro Grand Master preserves his profile and renders the offic
       restrictions: "Sword Only, No Skills, No Damage",
       proof: "https://www.youtube.com/watch?v=2hwVVQsHR6k",
       completedAt: "2026-10-09",
+    }, {
+      title: "Shura Ending Maximum Bosses & Beads",
+      restrictions: "Sword Only, No Skills, No Damage",
+      proof: "https://youtu.be/iT4-YDp99ss",
+      completedAt: "2026-12-26",
+      addedAt: "2026-12-27T09:22:41Z",
     }],
   });
 
@@ -727,8 +737,17 @@ test("Alvarito's Sekiro Grand Master preserves his profile and renders the offic
     assert(html.includes('role="listitem">No Skills</span>'), surface);
     assert(!html.includes("night scaling"), surface);
   }
-  const latestHomepageRuns = current.cat.entries().sort(current.cat.compareVerifiedEntry).slice(0, 10);
-  assert(latestHomepageRuns.some(({ runner: r, entry: e }) => r.id === runner.id && e === entry));
+  const runs = current.cat.verifiedRuns().sort(current.cat.compareVerifiedEntry);
+  assert.equal(runs.length, 126);
+  assert.equal(runs[0].runner, runner);
+  assert.deepEqual(Array.from(runs[0].entry.challenges), [hitless.challenges[1]]);
+  const own = runs.filter(pair => pair.runner === runner);
+  assert.deepEqual(Array.from(own, pair => current.cat.entryVerifiedAt(pair.entry, runner)),
+    ["2026-12-27T09:22:41Z", "2026-12-12T17:54:09Z", "2026-10-11T17:43:18Z"]);
+  const first = current.api.runnerCard(current.cat, runner, [runs[0].entry]);
+  assert(first.includes("iT4-YDp99ss") && !first.includes("2hwVVQsHR6k"));
+  const grouped = current.api.runnerCard(current.cat, runner, [hitless], { sortCompleted: true });
+  assert(grouped.includes("iT4-YDp99ss") && grouped.indexOf("iT4-YDp99ss") < grouped.indexOf("2hwVVQsHR6k"));
 });
 
 test("renamed runner keeps their data, old links resolve and imports reach the same record", () => {
@@ -809,4 +828,16 @@ test("jonglesnorp's confirmed Sekiro Master title renders on Home and profile wi
   }
   assert.equal(current.cat.entryCompletedAt(entry), "2026-03-08");
   assert.equal(JSON.stringify(runner), before);
+});
+
+test("challenge addedAt is validated and overrides only its own entry and runner defaults", async () => {
+  const { current: { cat } } = await sekiroRenderingFixture();
+  const runner = cat.runners.find(r => r.id === "alvarito9346");
+  const entry = runner.games.find(e => e.role === "hitless-sage");
+  entry.addedAt = "2026-10-12";
+  const dates = () => Array.from(cat.verifiedRuns().filter(p => p.runner === runner && p.entry.role === entry.role),
+    p => cat.entryVerifiedAt(p.entry, runner));
+  assert.deepEqual(dates(), ["2026-10-12", "2026-12-27T09:22:41Z"]);
+  entry.challenges[1].addedAt = "2026-02-30T12:00:00Z";
+  assert.throws(() => validateRunners({ runners: [runner] }), /invalid challenge addedAt/);
 });

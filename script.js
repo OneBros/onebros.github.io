@@ -126,10 +126,10 @@
     const filtering = Boolean(query || game || role);
 
     const totalRunners = catalog.runners.length;
-    const totalRuns = catalog.entries().length;
+    const runs = catalog.verifiedRuns();
+    const totalRuns = runs.length;
 
-    let pairs = catalog
-      .entries()
+    let pairs = runs
       .filter(({ runner, entry }) => {
         if (query) {
           const person = staffForRunner(staffPeople, runner);
