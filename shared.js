@@ -511,7 +511,7 @@
     ["papa-alivo", "ds3", "grandmaster", "SL1 NG+7 +0 Weapon No Rolling/Blocking/Parrying/Infusions/Auxiliary Effects/Buffs", null,
       "https://www.youtube.com/playlist?list=PLuIIS8WVq4OVsYhB2J3BOIjbYUmnO8iAK", ["No Sprint"]],
     ["face-man", "des", "grandmaster", "SL1 NG+5 PBWT Human Form +0 No Rolling/Blocking/Parrying", null,
-      "https://youtube.com/playlist?list=PLa9uHo5DRDkQ", ["No Sprint"]],
+      "https://youtu.be/3-MT_EVeyPc", ["No Sprint"]],
     ["johndank", "sekiro", "grandmaster", "NG+7 Attack Power 1",
       "NG+7 Attack Power 1 No Items/Buffs All Bosses & Minibosses",
       "https://www.youtube.com/playlist?list=PLb-rxDi294MQ", ["Sword Only", "No Skills"]],

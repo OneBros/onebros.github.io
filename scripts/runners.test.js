@@ -600,6 +600,23 @@ const expectedExtras = new Map([
   ["alvarito9346/sekiro/grandmaster", { title: "NG+7 Attack Power 1", extras: ["Sword Only", "No Skills"] }],
 ]);
 
+test("FACE MAN's updated Demon's Souls proof retains its Grand Master verification and No Sprint", async () => {
+  const { current: { cat, api } } = await sekiroRenderingFixture();
+  const matches = cat.verifiedRuns().filter(({ runner, entry }) =>
+    runner.id === "face-man" && entry.game === "des" && entry.role === "grandmaster");
+  assert.equal(matches.length, 1);
+  const [{ runner, entry }] = matches;
+  const [challenge] = entry.challenges;
+  assert.equal(challenge.proof, "https://youtu.be/3-MT_EVeyPc");
+  assert.equal(challenge.completedAt, "2026-08-05");
+  assert.equal(challenge.title, expectedExtras.get("face-man/des/grandmaster").title);
+  assert.equal(entry.addedAt, "2026-11-27T08:41:54Z");
+  assert.equal(cat.entryVerifiedAt(entry, runner), entry.addedAt);
+  const render = proof => api.runnerCard(cat, runner, [{ ...entry, challenges: [{ ...challenge, proof }] }]);
+  assert.match(render(challenge.proof), /role="listitem">No Sprint</);
+  assert.doesNotMatch(render("https://example.org/unreviewed"), /class="challenge-extras"/);
+});
+
 test("structured Hitless fields and approved runs show extra restrictions, on all four surfaces", async () => {
   const { current } = await sekiroRenderingFixture();
   const expectedByEntry = new Map(expectedExtras);
