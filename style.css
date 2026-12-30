@@ -433,6 +433,14 @@ img.header-game-logo-img[src$="sekiro-logo.png"] {
   box-shadow: var(--shadow);
 }
 
+@media (width > 1080px) {
+  .site-nav .nav-games-menu {
+    /* The toggle is centred in the header. Allow half its line, the 14px gap and 8px below. */
+    max-height: calc(100dvh - var(--header-h) / 2 - 0.8rem - 22px);
+    overflow-y: auto;
+  }
+}
+
 .site-nav .nav-games-menu[hidden] {
   display: none;
 }
