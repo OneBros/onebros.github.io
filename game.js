@@ -364,17 +364,34 @@
 
   function renderSectionNav(sections) {
     const setActive = window.OneBros.sectionNavLinks(sections);
-    const observer = new IntersectionObserver(
-      (items) => {
-        const visible = items.filter((i) => i.isIntersecting);
-        if (visible.length) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-35% 0px -60% 0px" }
-    );
-    sections.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) observer.observe(el);
-    });
+    const header = $(".site-header");
+    const nav = $("#section-nav");
+    const targets = sections.map(({ id }) => document.getElementById(id));
+    let active;
+    let navWidth;
+
+    function followScroll() {
+      // Use the sticky position even while the nav still sits below the overview.
+      const stickyBottom = header.getBoundingClientRect().bottom + nav.offsetHeight;
+      // Look just inside the reading area, beyond the 16px anchor gap but
+      // no further than the section padding when a rotation reflows the text.
+      const line = stickyBottom + Math.min(64, Math.max(20, (window.innerHeight - stickyBottom) * 0.1));
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      const current = atEnd ? targets.at(-1) : targets.findLast(el => el.getBoundingClientRect().top <= line);
+      const id = (current || targets[0]).id;
+      // A rotation can move the same active link outside the horizontal scroll area.
+      if (id !== active || navWidth !== nav.clientWidth) {
+        active = id;
+        navWidth = nav.clientWidth;
+        setActive(id);
+      }
+    }
+
+    window.addEventListener("scroll", followScroll, { passive: true });
+    window.addEventListener("resize", followScroll);
+    const observer = new ResizeObserver(followScroll);
+    [header, nav, ...targets].forEach(el => observer.observe(el));
+    followScroll();
   }
 
   function renderNotFound(message, catalog) {

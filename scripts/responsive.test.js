@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 const css = read("style.css");
@@ -22,4 +23,46 @@ test("runner filters reserve space for game and role and stack on small phones",
   assert.match(widths[1], /^minmax\(.+?\) 1fr$/);
   assert.equal(widths[2], "1fr");
   assert.doesNotMatch(read("recaps.html"), /class="filters"/);
+});
+
+test("active game section follows the sticky stack, including short sections and the last page", () => {
+  const events = {}, changes = [], nav = { offsetHeight: 52, clientWidth: 800 };
+  const window = {
+    scrollY: 0, innerHeight: 360,
+    addEventListener(type, fn) { events[type] = fn; },
+    OneBros: {
+      $: selector => selector === ".site-header" ? { getBoundingClientRect: () => ({ bottom: 144 }) } : nav,
+      sectionNavLinks: () => id => changes.push(id),
+    },
+  };
+  const positions = { overview: 144, rules: 600, restrictions: 900, hall: 1000 };
+  const document = {
+    documentElement: { scrollHeight: 1650 },
+    getElementById: id => ({ id, getBoundingClientRect: () => ({ top: positions[id] - window.scrollY }) }),
+  };
+  class ResizeObserver {
+    constructor(fn) { events.layout = fn; }
+    observe() {}
+  }
+  const source = read("game.js").replace('document.addEventListener("DOMContentLoaded", init);',
+    "renderSectionNav(Object.keys(positions).map(id => ({ id })));");
+  vm.runInNewContext(source, { window, document, positions, ResizeObserver });
+  function scroll(y) { window.scrollY = y; events.scroll(); }
+  scroll(600 - 212);
+  events.scroll();
+  scroll(900 - 212);
+  scroll(1000 - 212);
+  nav.clientWidth = 360;
+  window.innerHeight = 800;
+  window.scrollY = 1000 - 245;
+  events.resize();
+  assert.equal(changes.pop(), "hall", "keep the active link visible when narrowing the nav");
+  window.innerHeight = 360;
+  scroll(900 - 212);
+  positions.restrictions += 100;
+  events.layout();
+  window.innerHeight = 962;
+  events.resize();
+  scroll(0);
+  assert.deepEqual(changes, ["overview", "rules", "restrictions", "hall", "restrictions", "rules", "hall", "overview"]);
 });
