@@ -85,6 +85,19 @@
                fetchpriority="high" decoding="async">
         </h1>
       </div>
+      <script id="holiday-banner">
+        // Holiday banner, 20 December to 7 January (as isHolidaySeason() in shared.js). Swapped here,
+        // right after the image, so the regular banner is never painted during the season.
+        (() => {
+          const today = new Date(), month = today.getMonth(), day = today.getDate();
+          if (!((month === 11 && day >= 20) || (month === 0 && day <= 7))) return;
+          const banner = document.querySelector(".hero-banner .cover-img");
+          banner.setAttribute("width", "1536");
+          banner.setAttribute("height", "862");
+          banner.setAttribute("src", "assets/holiday/banner.webp");
+          document.body.classList.add("holiday");
+        })();
+      </script>
 
       <div class="container hero-intro">
         <p class="hero-lead hero-about">

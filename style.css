@@ -887,6 +887,18 @@ body.has-page-bg::before {
   background-repeat: no-repeat;
 }
 
+/* Holiday homepage (body.holiday, 20 December to 7 January): a slightly lighter overlay, with the
+   faint labels lifted so they stay as readable over it. */
+body.holiday {
+  --text-faint: #867e75;
+}
+
+body.holiday.has-page-bg::before {
+  background-image:
+    linear-gradient(180deg, rgba(12, 11, 10, 0.76) 0%, rgba(12, 11, 10, 0.86) 100%),
+    var(--page-bg);
+}
+
 /* The artwork continues through alternate sections: --bg-alt, semi-transparent. */
 body.has-page-bg .section-alt {
   background: rgba(18, 17, 16, 0.55);
@@ -2428,6 +2440,13 @@ html:has(body.game-page) {
   .cover.cover--whole {
     --cover-zoom: 1.45; /* trim the sides so the banner text stays legible */
     --cover-fade: 24px;
+  }
+
+  /* The holiday banner is shown whole: no side trim and no side fade, as mascots sit at its edges. */
+  body.holiday .cover.cover--whole {
+    --cover-zoom: 1;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .cover {
