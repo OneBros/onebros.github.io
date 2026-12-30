@@ -2078,6 +2078,7 @@ html:has(body.game-page) {
   padding: 0;
   display: grid;
   gap: 10px;
+  overflow-wrap: anywhere;
 }
 
 .card-challenges > li {
