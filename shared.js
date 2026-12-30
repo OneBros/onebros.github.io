@@ -716,7 +716,30 @@
 
   /* ---------- Page chrome ---------- */
 
+  // Holiday season: 20 December to 7 January every year, by the visitor's own date.
+  function isHolidaySeason(date = new Date()) {
+    const month = date.getMonth();
+    const day = date.getDate();
+    return (month === 11 && day >= 20) || (month === 0 && day <= 7);
+  }
+
+  /* In season only: the brand reads "Jollybros", and the homepage takes the festive page artwork
+   * (its banner is swapped in index.html, before the first paint). Page titles, meta data and the
+   * banner's alt text stay as they are. Out of season no holiday image is ever requested. */
+  function applyHolidayTheme() {
+    if (!isHolidaySeason()) return;
+    document.querySelectorAll(".brand-name").forEach((name) => (name.textContent = "Jollybros"));
+    const home = $(".site-header .brand");
+    if (home) home.setAttribute("aria-label", "Jollybros home");
+
+    if (!$(".hero-banner")) return;
+    document.body.style.setProperty("--page-bg", 'url("assets/holiday/background.webp")');
+    document.body.classList.add("holiday", "has-page-bg");
+  }
+
   function initChrome() {
+    applyHolidayTheme();
+
     const year = $("#year");
     if (year) year.textContent = new Date().getFullYear();
 
@@ -972,6 +995,7 @@
     runnerForStaff,
     withStaffIdentity,
     bindAvatarFallback,
+    isHolidaySeason,
     initChrome,
     initGamesMenu,
     initPanelToggle,
