@@ -78,3 +78,21 @@ test("Home reserves pending links and hides unavailable actions", () => {
   assert.equal(links["#discord-link"].href, "https://example.org/");
   assert.equal(links["#submit-run"].hidden, true);
 });
+
+test("a failed recap hides stale section links and leaves period selection available for recovery", async () => {
+  const toolbar = { offsetHeight: 90, setAttribute(key, value) { this[key] = value; }, removeAttribute(key) { delete this[key]; } };
+  const nodes = { ".recap-toolbar": toolbar, "#recap": {}, "#period": { value: "2026-11" }, "#section-nav": {} };
+  const window = { OneBros: { $: id => nodes[id], loadJson: async () => { throw Error("offline"); }, loadErrorHtml: () => "error" } };
+  const source = read("recaps.js").split("  init().catch(")[0] + "  window.load = showIssue;\n})();";
+  vm.runInNewContext(source, {
+    window, URL, location: { href: "https://example.org/recaps.html" }, history: { replaceState() {} },
+    document: { documentElement: { style: { setProperty() {} } } }, console: { error() {} },
+  });
+  const result = window.load();
+  assert.equal(toolbar["aria-busy"], "true");
+  await result;
+  assert.equal(toolbar["aria-busy"], undefined);
+  assert.equal(nodes["#section-nav"].hidden, true);
+  assert.equal(nodes["#recap"].innerHTML, "error");
+  assert.ok(!toolbar.hidden);
+});
