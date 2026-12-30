@@ -66,3 +66,15 @@ test("active game section follows the sticky stack, including short sections and
   scroll(0);
   assert.deepEqual(changes, ["overview", "rules", "restrictions", "hall", "restrictions", "rules", "hall", "overview"]);
 });
+
+test("Home reserves pending links and hides unavailable actions", () => {
+  assert.match(css, /\.hero-actions \.btn:not\(\[href\]\)\s*{[^}]*visibility:\s*hidden/);
+  assert.match(css, /\.hero-actions \.btn\[hidden\]\s*{[^}]*display:\s*none/);
+  const links = { "#discord-link": {}, "#submit-run": {} };
+  const window = { OneBros: { $: id => links[id] } };
+  const source = read("script.js").replace('document.addEventListener("DOMContentLoaded", init);',
+    'catalog = { discordUrl: "https://example.org/", submitRunUrl: "" }; renderHeroLinks();');
+  vm.runInNewContext(source, { window });
+  assert.equal(links["#discord-link"].href, "https://example.org/");
+  assert.equal(links["#submit-run"].hidden, true);
+});

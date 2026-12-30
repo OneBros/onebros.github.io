@@ -750,6 +750,15 @@ img.header-game-logo-img[src$="bb-logo.jpg"] {
   margin-top: 12px;
 }
 
+/* Reserve the final button widths while the catalogue supplies their URLs. */
+.hero-actions .btn:not([href]) {
+  visibility: hidden;
+}
+
+.hero-actions .btn[hidden] {
+  display: none;
+}
+
 .hero-intro .hero-actions {
   justify-content: center;
   margin-top: 0;
