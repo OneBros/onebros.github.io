@@ -433,6 +433,14 @@ img.header-game-logo-img[src$="sekiro-logo.png"] {
   box-shadow: var(--shadow);
 }
 
+@media (width > 1080px) {
+  .site-nav .nav-games-menu {
+    /* The toggle is centred in the header. Allow half its line, the 14px gap and 8px below. */
+    max-height: calc(100dvh - var(--header-h) / 2 - 0.8rem - 22px);
+    overflow-y: auto;
+  }
+}
+
 .site-nav .nav-games-menu[hidden] {
   display: none;
 }
@@ -740,6 +748,15 @@ img.header-game-logo-img[src$="bb-logo.jpg"] {
 
 .hero-intro .hero-about + .hero-lead {
   margin-top: 12px;
+}
+
+/* Reserve the final button widths while the catalogue supplies their URLs. */
+.hero-actions .btn:not([href]) {
+  visibility: hidden;
+}
+
+.hero-actions .btn[hidden] {
+  display: none;
 }
 
 .hero-intro .hero-actions {
@@ -1072,7 +1089,8 @@ a.game-card {
 
 .filters {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  /* Keep the usual proportions when the longest game and role already fit. */
+  grid-template-columns: 2fr minmax(15.5rem, 1fr) minmax(10.25rem, 1fr);
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -2506,7 +2524,7 @@ html:has(body.game-page) {
   }
 
   .filters {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(15.5rem, 1fr) 1fr;
   }
 
   .filters .field:first-child {
@@ -2519,6 +2537,13 @@ html:has(body.game-page) {
   }
 
   .footer-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Two selects plus the grid gap and page gutters. */
+@media (width < 456px) {
+  .filters {
     grid-template-columns: 1fr;
   }
 }

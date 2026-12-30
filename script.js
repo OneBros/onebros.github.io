@@ -44,14 +44,12 @@
   // "Submit a run" and "Join the Discord" link to the URLs in games.json; each stays hidden without one.
   function renderHeroLinks() {
     const show = (sel, url) => {
-      if (!url) return;
       const link = $(sel);
-      link.href = url;
-      link.hidden = false;
+      if (url) link.href = url;
+      else link.hidden = true;
     };
     show("#submit-run", catalog.submitRunUrl);
     show("#discord-link", catalog.discordUrl);
-    if (catalog.discordUrl) $("#discord-link").insertAdjacentHTML("afterbegin", discordIcon);
   }
 
   function renderGames() {
@@ -185,6 +183,7 @@
 
   async function init() {
     initChrome();
+    $("#discord-link").insertAdjacentHTML("afterbegin", discordIcon);
     const rulesReady = renderRules();
     bindAvatarFallback($("#runners-grid"));
 
@@ -203,6 +202,7 @@
       $("#filter-role").addEventListener("change", renderRunners);
     } catch (err) {
       console.error(err);
+      document.querySelectorAll(".hero-actions .btn:not([href])").forEach(link => { link.hidden = true; });
       ["#games-grid", "#runners-grid"].forEach((sel) => ($(sel).innerHTML = loadErrorHtml()));
     }
 

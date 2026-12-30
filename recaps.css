@@ -22,6 +22,16 @@ html {
   background: var(--bg-alt);
 }
 
+/* Let the real fields size the toolbar before their options arrive. */
+.recap-toolbar:has(#period:empty),
+.recap-toolbar[aria-busy="true"] nav {
+  visibility: hidden;
+}
+
+.recap-toolbar[aria-busy="true"] nav {
+  min-height: 44px;
+}
+
 .recap-toolbar .container {
   display: flex;
   align-items: flex-end;

@@ -151,6 +151,8 @@
 
   async function showIssue(initial = false) {
     const id = period.value;
+    toolbar.setAttribute("aria-busy", "true");
+    $("#section-nav").hidden = false;
     const address = new URL(location.href);
     address.searchParams.set("period", id);
     if (!initial) address.hash = "";
@@ -164,7 +166,16 @@
       if (!initial) content.scrollIntoView({ behavior: "instant" });
     } catch (error) {
       console.error(error);
-      if (period.value === id) content.innerHTML = loadErrorHtml();
+      if (period.value === id) {
+        targets = [];
+        $("#section-nav").hidden = true;
+        content.innerHTML = loadErrorHtml();
+      }
+    } finally {
+      if (period.value === id) {
+        toolbar.removeAttribute("aria-busy");
+        updateOffset();
+      }
     }
   }
 
@@ -203,7 +214,6 @@
     }
     year.onchange = () => selectYear();
     period.onchange = () => showIssue();
-    toolbar.hidden = false;
     new ResizeObserver(updateOffset).observe(toolbar);
     window.addEventListener("scroll", followScroll, { passive: true });
     selectYear(true);
@@ -211,6 +221,9 @@
 
   init().catch(error => {
     console.error(error);
+    toolbar.hidden = true;
+    toolbar.removeAttribute("aria-busy");
+    updateOffset();
     content.innerHTML = loadErrorHtml();
   });
 })();
