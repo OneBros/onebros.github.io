@@ -15,3 +15,11 @@ test("Games has a bounded desktop scroller without nesting a second mobile scrol
   assert.match(block[1], /max-height:[^;]*100dvh[^;]*--header-h/);
   assert.match(block[1], /overflow-y:\s*auto/);
 });
+
+test("runner filters reserve space for game and role and stack on small phones", () => {
+  const widths = [...css.matchAll(/\.filters\s*{[^}]*grid-template-columns:\s*([^;]+);/g)].map(m => m[1]);
+  assert.match(widths[0], /2fr minmax\(.+?\) minmax\(.+?\)/);
+  assert.match(widths[1], /^minmax\(.+?\) 1fr$/);
+  assert.equal(widths[2], "1fr");
+  assert.doesNotMatch(read("recaps.html"), /class="filters"/);
+});

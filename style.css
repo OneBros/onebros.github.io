@@ -1080,7 +1080,8 @@ a.game-card {
 
 .filters {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  /* Keep the usual proportions when the longest game and role already fit. */
+  grid-template-columns: 2fr minmax(15.5rem, 1fr) minmax(10.25rem, 1fr);
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -2514,7 +2515,7 @@ html:has(body.game-page) {
   }
 
   .filters {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(15.5rem, 1fr) 1fr;
   }
 
   .filters .field:first-child {
@@ -2527,6 +2528,13 @@ html:has(body.game-page) {
   }
 
   .footer-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Two selects plus the grid gap and page gutters. */
+@media (width < 456px) {
+  .filters {
     grid-template-columns: 1fr;
   }
 }
