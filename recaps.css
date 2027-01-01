@@ -16,6 +16,40 @@ html {
   color: var(--accent-strong);
 }
 
+.game-hero#overview {
+  padding-bottom: clamp(20px, 2vw, 28px);
+}
+
+#recap-author {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(12px, 1.25vw, 18px);
+  min-height: 44px;
+  color: var(--accent-strong);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+#recap-author .runner-avatar {
+  --avatar-size: 64px;
+}
+
+@media (max-width: 760px) {
+  #recap-author {
+    font-size: 1rem;
+  }
+
+  #recap-author .runner-avatar {
+    --avatar-size: 48px;
+  }
+}
+
+#recap-author:is(:hover, :focus-visible) .runner-avatar {
+  border-color: currentColor;
+}
+
 .recap-toolbar {
   height: auto;
   padding-block: 10px;

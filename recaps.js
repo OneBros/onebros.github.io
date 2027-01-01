@@ -218,6 +218,12 @@
     bindAvatarFallback(content);
     try {
       catalog = await loadCatalog();
+      const waves = catalog.runners.find(r => r.id === "waves");
+      if (waves) {
+        const author = $("#recap-author");
+        author.innerHTML = avatarHtml(waves) + "By " + esc(waves.name);
+        bindAvatarFallback(author);
+      }
       staff = (await loadJson(PATHS.staff).catch(() => null))?.staff || [];
       initGamesMenu(catalog);
       match = recapMatcher(catalog.runners);
