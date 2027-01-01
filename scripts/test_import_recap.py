@@ -96,6 +96,15 @@ class ImportRecapTests(unittest.TestCase):
         self.assertEqual([r['Game'] for r in rows if r['Player'] == 'gonald'], ['Sekiro', 'Elden Ring'])
         self.assertEqual(list(IMPORTER.split_december(rows)), rows)
 
+    def test_historical_totals_and_period_order(self):
+        periods = json.loads((IMPORTER.DATA / 'index.json').read_text(encoding='utf-8'))
+        self.assertEqual([p for p in periods if p.startswith('2026')],
+                         ['2026', '2026-12', '2026-11', '2026-10'])
+        issue = json.loads((IMPORTER.DATA / '2026.json').read_text(encoding='utf-8'))
+        games = issue['sections'][1]['statistics']['games']
+        self.assertEqual([sum(row[1:]) for row in games], [5, 14, 6, 6, 4, 16, 1, 24])
+        self.assertEqual([sum(col) for col in list(zip(*games))[1:]], [13, 7, 15, 5, 13, 3, 20])
+
     def test_only_rows_with_an_excluded_proof_are_marked(self):
         recap, _ = IMPORTER.convert(
             FakeDocument(), "2026-12", {"urls": [EXCLUDED_URL]}

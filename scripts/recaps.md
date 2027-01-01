@@ -44,6 +44,13 @@ that may still be shared or used in another issue.
 
 ## Checking imports
 
+The combined December 2026 document produces two issues. Run the same import
+once with 2026 and once with 2026-12. The annual counts are transcribed from
+the embedded December 25 table. Check them against the image on re-import.
+The monthly import removes the repeated Diavolo6371 proof and separates
+gonald's Malenia fight from Sekiro. Keep Keaton's link even if oEmbed
+cannot retrieve its title. Annual periods sort before months in each year.
+
 Append `--check` to compare against an existing local issue and images without
 writing files. Pass the same private exclusions file if the issue was filtered.
 This requires anonymous download access with the document ID alone. If a

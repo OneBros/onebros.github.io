@@ -63,7 +63,7 @@ html {
 
 .recap-filters {
   display: grid;
-  grid-template-columns: 2fr 3fr;
+  grid-template-columns: minmax(84px, 1fr) minmax(0, 2fr);
   flex: 0 0 19rem;
   max-width: 24rem;
   gap: 12px;
@@ -122,5 +122,81 @@ html {
   max-width: 100%;
   height: auto;
   margin-top: 20px;
+  border-radius: var(--radius);
+}
+
+@media (max-width: 380px) {
+  .recap-filters {
+    gap: 6px;
+    grid-template-columns: 78px 1fr;
+  }
+
+  .recap-filters select {
+    padding-left: 6px;
+    padding-right: 28px;
+    font-size: 0.875rem;
+  }
+}
+
+.recap-related, .recap-original {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 0.9375rem;
+}
+
+#recap > div.recap-story {
+  padding-bottom: 24px;
+}
+
+.recap-story strong, .recap-breakdown summary {
+  color: var(--accent-strong);
+}
+
+.recap-table {
+  margin-top: 24px;
+  overflow-x: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.recap-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+  font-size: clamp(0.8125rem, 2vw, 1rem);
+}
+
+.recap-table caption, .recap-table th, .recap-table td {
+  padding: 12px clamp(5px, 1.4vw, 20px);
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+}
+
+.recap-table caption, .recap-table th:first-child {
+  text-align: left;
+}
+
+.recap-table caption, .recap-table tfoot {
+  background: var(--surface-2);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.recap-table thead {
+  color: var(--text-muted);
+}
+
+.recap-breakdown summary {
+  margin-top: 12px;
+  padding-block: 12px;
+  cursor: pointer;
+}
+
+.recap-original img {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
   border-radius: var(--radius);
 }

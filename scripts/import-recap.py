@@ -160,8 +160,8 @@ def convert(doc, period, excluded):
         if text and 'title' not in result:
             result['title'] = text
             combined = text == COMBINED
-            if combined and period != '2026-12':
-                raise ValueError('Expected 2026-12')
+            if combined and period not in ('2026', '2026-12'):
+                raise ValueError('Expected 2026 or 2026-12')
             continue
         for item in node.iter():
             if R + 'embed' in item.attrib:
@@ -208,15 +208,34 @@ def convert(doc, period, excluded):
         annual = [s for s in sections if s['title'] in (SHOUTOUTS, VERIFIED)]
         if [s['title'] for s in annual] != [SHOUTOUTS, VERIFIED] or len(images) != 1:
             raise ValueError('Check annual sections and images')
-        result.update(title='Onebros: December 2026', annual='2026',
-                      sections=[s for s in sections if s not in annual])
-        for section in result['sections']:
-            if section['title'] == 'Unique & Elite Master+ Kills':
-                section['entries'] = list(split_december(section['entries']))
-            if section['title'] == 'World’s First':
-                section['title'] += '/Record'
-            if section['title'] == 'Hitless Runs & Speed Runs':
-                section['title'] += ' & Unique Runs'
+        if period == '2026':
+            result.update(title='Onebros: End of Year Recap 2026', intro=[], sections=annual)
+            # Transcribed from the embedded table, independent of the live catalog.
+            annual[1]['statistics'] = {
+                'date': 'December 25, 2026',
+                'roles': ['Champion', 'Legend', 'Master', 'Elite Master', 'Grand Master',
+                          'Hitless Scholar', 'Hitless Sage'],
+                'games': [
+                    ['Bloodborne', 1, 0, 0, 1, 0, 1, 2],
+                    ['Dark Souls 1', 3, 2, 5, 0, 2, 0, 2],
+                    ['Dark Souls 2', 0, 0, 1, 0, 4, 0, 1],
+                    ['Dark Souls 3', 0, 0, 1, 0, 4, 0, 1],
+                    ['Demon’s Souls', 0, 0, 1, 1, 1, 0, 1],
+                    ['Elden Ring', 6, 1, 5, 0, 0, 0, 4],
+                    ['Elden Ring SOTE', 1, 0, 0, 0, 0, 0, 0],
+                    ['Sekiro', 2, 4, 2, 3, 2, 2, 9]
+                ]
+            }
+        else:
+            result.update(title='Onebros: December 2026', annual='2026',
+                          sections=[s for s in sections if s not in annual])
+            for section in result['sections']:
+                if section['title'] == 'Unique & Elite Master+ Kills':
+                    section['entries'] = list(split_december(section['entries']))
+                if section['title'] == 'World’s First':
+                    section['title'] += '/Record'
+                if section['title'] == 'Hitless Runs & Speed Runs':
+                    section['title'] += ' & Unique Runs'
     return result, images
 
 
@@ -324,6 +343,7 @@ if __name__ == '__main__':
         (ROOT / src).parent.mkdir(parents=True, exist_ok=True)
         (ROOT / src).write_bytes(content)
     write_json(destination, recap)
-    write_json(DATA / 'index.json', sorted([p.stem for p in DATA.glob('[0-9]*.json')], reverse=True))
+    ids = [p.stem for p in DATA.glob('[0-9]*.json')]
+    write_json(DATA / 'index.json', sorted(ids, key=lambda p: (p[:4], len(p) == 4, p), reverse=True))
     if args.fetch_avatars:
         subprocess.check_call(['node', str(ROOT / 'scripts' / 'recap-avatars.js')], cwd=str(ROOT))
