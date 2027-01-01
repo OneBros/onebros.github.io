@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -84,6 +85,17 @@ class FakeDocument:
 
 
 class ImportRecapTests(unittest.TestCase):
+    def test_december_corrections_and_links(self):
+        issue = json.loads((IMPORTER.DATA / '2026-12.json').read_text(encoding='utf-8'))
+        rows = [row for s in issue['sections'] for row in s.get('entries', [])]
+        self.assertEqual(len(rows), 34)
+        urls = [part['url'] for row in rows for p in row['proofs'] for part in p if 'url' in part]
+        self.assertEqual(len(urls), 75)
+        self.assertEqual(len(set(urls)), 75)
+        self.assertIn('https://youtu.be/JeeBSavElrs', urls)
+        self.assertEqual([r['Game'] for r in rows if r['Player'] == 'gonald'], ['Sekiro', 'Elden Ring'])
+        self.assertEqual(list(IMPORTER.split_december(rows)), rows)
+
     def test_only_rows_with_an_excluded_proof_are_marked(self):
         recap, _ = IMPORTER.convert(
             FakeDocument(), "2026-12", {"urls": [EXCLUDED_URL]}

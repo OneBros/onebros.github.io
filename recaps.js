@@ -100,7 +100,7 @@
   function section(s, i, title) {
     const guides = s.title === "Guides";
     const grid = guides || s.entries;
-    const label = s.title === "Hitless Runs & Speed Runs" ? "Watch Run" : "Watch Kill";
+    const label = s.title.startsWith("Hitless Runs & Speed Runs") ? "Watch Run" : "Watch Kill";
     const cards = guides ? s.paragraphs.map(guide) : (s.entries || []).map(
       s.title === "Run Submissions" ? submission : row => card(row, label)
     );

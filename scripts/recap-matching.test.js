@@ -6,6 +6,23 @@ const match = recapMatcher(runners);
 const { recapAchievement } = recapMatcher;
 const entry = (Player, url) => ({ Player, proofs: url ? [[{ url }]] : [] });
 
+test("December identities are scoped and all five submissions resolve", () => {
+  const { period, sections } = require("../data/recaps/2026-12.json");
+  const rows = sections.flatMap(s => s.entries || []);
+  for (const [name, id] of Object.entries({
+    "Mustafa Souls": "papa-alivo", Savio: "johndank", Diavolo6371: "saigosen", Zott: "vernonroche4174",
+  })) {
+    assert.equal(match(rows.find(row => row.Player === name), period).id, id);
+    assert.equal(match(entry(name), "2027-01"), null);
+  }
+  const submissions = rows.filter(row => row.Role);
+  assert.equal(submissions.length, 5);
+  for (const row of submissions) {
+    const game = { Sekiro: "sekiro", DS3: "ds3", "Elden Ring": "er" }[row.Game];
+    assert.ok(recapAchievement(match(row, period), row, game));
+  }
+});
+
 test("Only the submitted challenge is shown, even within the same game and tier", () => {
   const challenges = [{ proof: "https://youtu.be/one" }, { proof: "https://youtu.be/two" }];
   const runner = { games: [{ game: "ds3", role: "elitemaster", challenges }] };
