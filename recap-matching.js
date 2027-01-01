@@ -71,11 +71,20 @@ function recapMatcher(runners) {
     ["savio", "johndank"], // staff record and Team Hitless profile slug
   ]);
 
+  const december = new Map([
+    ["mustafasouls", "papa-alivo"],
+    ["savio", "johndank"],
+    ["diavolo6371", "saigosen"], // Verified Ultra Debuff playlist owner
+    ["zott", "vernonroche4174"], // Verified runs on @Zott_
+  ]);
+
   return (entry, period) => {
     const key = normalize(entry.Player);
     const candidates = new Set(names.get(key));
-    if (["2026-10", "2026-11"].includes(period) && aliases.has(key)) {
-      const alias = runners.find(r => r.id === aliases.get(key));
+    const reviewed = period === "2026-12" ? december :
+      ["2026-10", "2026-11"].includes(period) ? aliases : null;
+    if (reviewed?.has(key)) {
+      const alias = runners.find(r => r.id === reviewed.get(key));
       if (alias) candidates.add(alias);
     }
     const owners = new Set();

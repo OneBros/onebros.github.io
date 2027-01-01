@@ -26,6 +26,34 @@ TABLES = {
 }
 REQUIRED = {'Membership Count', 'Major Announcements', 'Quiz'} | set(TABLES)
 HEADINGS = REQUIRED | {'Guides'}
+COMBINED = 'Onebros: December 2026 & End of Year Notes'
+SHOUTOUTS = 'Community Shoutouts'
+VERIFIED = 'Verified Runs: 2026'
+
+
+def split_december(rows):
+    """Apply the two reviewed corrections after source exclusions."""
+    for row in rows:
+        if row['Game'] != 'Sekiro' or row['Player'] not in ('Diavolo6371', 'gonald'):
+            yield row
+            continue
+        row = dict(row, proofs=[p[:] for p in row['proofs']])
+        moved = []
+        seen = False
+        for paragraph in row['proofs']:
+            for part in paragraph[:]:
+                url = part.get('url', '')
+                if row['Player'] == 'Diavolo6371' and video_id(url) == 'BX4hJFPhhy0':
+                    if seen:
+                        paragraph.remove(part)
+                    seen = True
+                if row['Player'] == 'gonald' and video_id(url) == 'acN6SraPfa4':
+                    moved.append([part])
+                    paragraph.remove(part)
+        row['proofs'] = [p for p in row['proofs'] if any(x['text'].strip() for x in p)]
+        yield row
+        if moved:
+            yield dict(row, Game='Elden Ring', proofs=moved)
 
 
 def open_doc(source):
@@ -118,6 +146,7 @@ def convert(doc, period, excluded):
     sections = []
     seen = set()
     result = dict(period=period, intro=[], sections=sections)
+    combined = False
     for node in body:
         if node.tag == W + 'tbl':
             if not sections or sections[-1]['title'] not in TABLES or 'entries' in sections[-1]:
@@ -130,6 +159,9 @@ def convert(doc, period, excluded):
         text = plain(node).strip()
         if text and 'title' not in result:
             result['title'] = text
+            combined = text == COMBINED
+            if combined and period not in ('2026', '2026-12'):
+                raise ValueError('Expected 2026 or 2026-12')
             continue
         for item in node.iter():
             if R + 'embed' in item.attrib:
@@ -137,12 +169,22 @@ def convert(doc, period, excluded):
                 ext = Path(target).suffix.lower()
                 if ext not in ('.png', '.jpeg', '.jpg'):
                     raise ValueError(target)
+                if combined and (sections[-1]['title'] == VERIFIED) != (period == '2026'):
+                    continue
                 src = 'assets/recaps/{}-{}{}'.format(period, len(images)+1, ext)
                 images[src] = doc.read(target)
                 sections[-1].setdefault('images', []).append(src)
         if not text:
             continue
         clean = text.lstrip('.').replace("'", "’")
+        if combined:
+            if clean.startswith('Before the monthly and end of year recap'):
+                sections.append(dict(title=SHOUTOUTS, paragraphs=[]))
+            if clean == VERIFIED:
+                sections.append(dict(title=VERIFIED, paragraphs=[]))
+                continue
+            clean = clean.replace('World’s First/Record', 'World’s First').replace(
+                'Hitless Runs & Speed Runs & Unique Runs:', 'Hitless Runs & Speed Runs:')
         heading = next((h for h in HEADINGS if clean.rstrip(':') == h or
                         clean.startswith((h + ' (', h + ' as '))), None)
         if heading:
@@ -162,6 +204,38 @@ def convert(doc, period, excluded):
     missing = (REQUIRED - seen) | (set(TABLES) - {s['title'] for s in sections if 'entries' in s})
     if missing:
         raise ValueError('Missing sections or tables: ' + ', '.join(sorted(missing)))
+    if combined:
+        annual = [s for s in sections if s['title'] in (SHOUTOUTS, VERIFIED)]
+        if [s['title'] for s in annual] != [SHOUTOUTS, VERIFIED] or len(images) != 1:
+            raise ValueError('Check annual sections and images')
+        if period == '2026':
+            result.update(title='Onebros: End of Year Recap 2026', intro=[], sections=annual)
+            # Transcribed from the embedded table, independent of the live catalog.
+            annual[1]['statistics'] = {
+                'date': 'December 25, 2026',
+                'roles': ['Champion', 'Legend', 'Master', 'Elite Master', 'Grand Master',
+                          'Hitless Scholar', 'Hitless Sage'],
+                'games': [
+                    ['Bloodborne', 1, 0, 0, 1, 0, 1, 2],
+                    ['Dark Souls 1', 3, 2, 5, 0, 2, 0, 2],
+                    ['Dark Souls 2', 0, 0, 1, 0, 4, 0, 1],
+                    ['Dark Souls 3', 0, 0, 1, 0, 4, 0, 1],
+                    ['Demon’s Souls', 0, 0, 1, 1, 1, 0, 1],
+                    ['Elden Ring', 6, 1, 5, 0, 0, 0, 4],
+                    ['Elden Ring SOTE', 1, 0, 0, 0, 0, 0, 0],
+                    ['Sekiro', 2, 4, 2, 3, 2, 2, 9]
+                ]
+            }
+        else:
+            result.update(title='Onebros: December 2026', annual='2026',
+                          sections=[s for s in sections if s not in annual])
+            for section in result['sections']:
+                if section['title'] == 'Unique & Elite Master+ Kills':
+                    section['entries'] = list(split_december(section['entries']))
+                if section['title'] == 'World’s First':
+                    section['title'] += '/Record'
+                if section['title'] == 'Hitless Runs & Speed Runs':
+                    section['title'] += ' & Unique Runs'
     return result, images
 
 
@@ -269,6 +343,7 @@ if __name__ == '__main__':
         (ROOT / src).parent.mkdir(parents=True, exist_ok=True)
         (ROOT / src).write_bytes(content)
     write_json(destination, recap)
-    write_json(DATA / 'index.json', sorted([p.stem for p in DATA.glob('[0-9]*.json')], reverse=True))
+    ids = [p.stem for p in DATA.glob('[0-9]*.json')]
+    write_json(DATA / 'index.json', sorted(ids, key=lambda p: (p[:4], len(p) == 4, p), reverse=True))
     if args.fetch_avatars:
         subprocess.check_call(['node', str(ROOT / 'scripts' / 'recap-avatars.js')], cwd=str(ROOT))
